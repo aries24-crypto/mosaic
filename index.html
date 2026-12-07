@@ -1,0 +1,3917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOSAIC — Fashion Is a Collective</title>
+
+  <!-- Editorial & UI Typography: DM Serif Display + Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            aubergine: {
+              DEFAULT: '#35213D',
+              deep: '#25162B',
+              light: '#4C3157',
+              mist: '#EFEAF2',
+              border: '#DDD5E2',
+            },
+            ivory: '#E8E3D9',
+            paper: '#F6F3ED',
+            sage: {
+              DEFAULT: '#56644B',
+              muted: '#A6A98B',
+              soft: '#E7EAE0',
+            },
+            charcoal: '#252329',
+            muted: '#645F6B',
+          },
+          fontFamily: {
+            serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans: ['Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #E8E3D9;
+      color: #252329;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle architectural mosaic tile grid texture */
+    .ms-tile-grid {
+      background-image:
+        linear-gradient(to right, rgba(53, 33, 61, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(53, 33, 61, 0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Calm ambient motion for campaign photography */
+    @keyframes editorialBreath {
+      0% { transform: scale(1.01) translate3d(0, 0, 0); }
+      50% { transform: scale(1.055) translate3d(-0.6%, -0.4%, 0); }
+      100% { transform: scale(1.01) translate3d(0, 0, 0); }
+    }
+    .ms-editorial-motion {
+      animation: editorialBreath 24s ease-in-out infinite;
+    }
+
+    @keyframes formReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ms-form-enter {
+      animation: formReveal 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes progressSweep {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .ms-line-progress {
+      animation: progressSweep 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ms-input {
+      transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    }
+    .ms-input:focus {
+      outline: none;
+      border-color: #35213D;
+      box-shadow: 0 0 0 3px rgba(53, 33, 61, 0.12);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-ivory text-charcoal antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- 1. CONSUMER LOGIN & 2-STEP SIGN-UP PORTAL                             -->
+  <!-- ===================================================================== -->
+  <div id="auth-portal-root" class="min-h-screen w-full"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. POST-LOGIN MOSAIC CONSUMER APPLICATION SHELL                       -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex-col items-center justify-center lg:py-6 lg:px-6">
+    <!-- Portrait-First Mobile App Frame (Full bleed on mobile, refined frame on desktop) -->
+    <div class="w-full lg:max-w-[460px] min-h-screen lg:min-h-[820px] lg:max-h-[880px] bg-paper lg:rounded-[32px] lg:border lg:border-aubergine-border lg:shadow-2xl flex flex-col relative overflow-hidden">
+      <!-- Sticky Top Header -->
+      <header id="app-header" class="sticky top-0 z-30 bg-paper/95 backdrop-blur-sm border-b border-aubergine-border/70 px-4 py-3 flex items-center justify-between"></header>
+
+      <!-- Scrollable Main Viewport -->
+      <main id="app-main" class="flex-1 overflow-y-auto pb-24 no-scrollbar"></main>
+
+      <!-- Bottom 5-Tab Consumer Navigation -->
+      <nav id="app-bottom-nav" class="sticky bottom-0 z-30 bg-white/95 backdrop-blur-sm border-t border-aubergine-border px-2 py-1.5"></nav>
+
+      <!-- In-App Modal / Bottom Sheet Overlay -->
+      <div id="app-modal-backdrop" class="hidden fixed inset-0 z-50 bg-charcoal/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target === this) App.closeModal();">
+        <div id="app-modal-panel" class="w-full sm:max-w-[430px] max-h-[88vh] overflow-y-auto bg-paper rounded-t-3xl sm:rounded-3xl border border-aubergine-border shadow-2xl p-5 ms-form-enter"></div>
+      </div>
+
+      <!-- Non-Blocking Toast Notification -->
+      <div id="app-toast" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-200">
+        <div id="app-toast-text" class="px-4 py-2.5 rounded-full bg-aubergine text-white text-xs font-bold shadow-lg whitespace-nowrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. APPLICATION LOGIC, SEEDED DATA & CONSUMER ENGINE                   -->
+  <!-- ===================================================================== -->
+  <script>
+    'use strict';
+
+    // -----------------------------------------------------------------------
+    // Utility Helpers
+    // -----------------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatINR(amount) {
+      return '₹' + Number(amount || 0).toLocaleString('en-IN');
+    }
+
+    // -----------------------------------------------------------------------
+    // Seeded MOSAIC Partner Brands, Products, Brand Voting Cards & Surveys
+    // -----------------------------------------------------------------------
+    const SEED_DATA = {
+      greetingLines: [
+        'Which One Makes the Cut?',
+        'Set the Next Trend.',
+        'Choose the Next Drop.',
+        'What Deserves the Spotlight?',
+        'Your Taste Takes the Lead.',
+        'Which One Would You Wear?',
+        'Settle This.',
+        "We're Asking. You're Deciding.",
+        "Don't Just Look. Choose.",
+        'Swipe. Pick. Influence.',
+        'Two Choices. One Opinion.',
+      ],
+
+      partnerBrands: [
+        {
+          id: 'brand-velmora',
+          name: 'Velmora',
+          specialty: 'Accessories',
+          fullLabel: 'Velmora (Accessories)',
+          tagline: 'Sculptural bags, belts & small leather-free goods',
+        },
+        {
+          id: 'brand-grwk',
+          name: 'Get Ready With Kids (GRWK)',
+          specialty: 'Innovative kidswear',
+          fullLabel: 'Get Ready With Kids (GRWK) — Innovative kidswear',
+          tagline: 'Grow-with-me organic silhouettes for young explorers',
+        },
+        {
+          id: 'brand-rangrez',
+          name: 'Rangrez',
+          specialty: 'Indian streetwear',
+          fullLabel: 'Rangrez (Indian streetwear)',
+          tagline: 'Handloom craft remixed with contemporary street cuts',
+        },
+        {
+          id: 'brand-southbond',
+          name: 'Southbond',
+          specialty: 'High fashion retail',
+          fullLabel: 'Southbond (High fashion retail)',
+          tagline: 'Architectural tailoring & statement runway separates',
+        },
+      ],
+
+      colorPalettes: [
+        {
+          id: 'pal-ivory',
+          name: 'Warm Ivory & Oat',
+          swatches: ['#E8E3D9', '#D4C7B4', '#8C7A6B'],
+        },
+        {
+          id: 'pal-aubergine',
+          name: 'Aubergine & Plum',
+          swatches: ['#35213D', '#6E4B7A', '#D5C6DC'],
+        },
+        {
+          id: 'pal-sage',
+          name: 'Muted Sage & Olive',
+          swatches: ['#56644B', '#A6A98B', '#DCE0D2'],
+        },
+        {
+          id: 'pal-charcoal',
+          name: 'Monochrome Charcoal',
+          swatches: ['#252329', '#5A5661', '#D8D6DC'],
+        },
+        {
+          id: 'pal-indigo',
+          name: 'Indigo & Terracotta',
+          swatches: ['#2D3E5E', '#B35C44', '#E5D3C5'],
+        },
+      ],
+
+      // Brand Voting Cards for Home Screen (strictly separated by gender relevance)
+      brandVotingCards: [
+        // --- WOMEN / FEMININE & UNISEX CURATIONS ---
+        {
+          id: 'bvc-w1',
+          brand: 'Rangrez',
+          specialty: 'Indian streetwear',
+          gender: 'women',
+          title: 'Block-Print Cropped Bomber vs. Ikat Cargo Skirt',
+          subtitle: 'Vote on Rangrez’s festive street drop',
+          coverImage: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#D7C4CE',
+          optionA: {
+            id: 'opt-w1a',
+            name: 'Ajrakh Quilted Crop Bomber',
+            detail: 'Hand-stamped cotton • ₹2,490',
+            image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-w1b',
+            name: 'Pochampally Ikat Parachute Skirt',
+            detail: 'Adjustable drawstring • ₹2,190',
+            image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-w2',
+          brand: 'Southbond',
+          specialty: 'High fashion retail',
+          gender: 'women',
+          title: 'Draped Asymmetric Blazer vs. Sculpted Linen Corset Set',
+          subtitle: 'Select Southbond’s flagship evening silhouette',
+          coverImage: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#C9BCCD',
+          optionA: {
+            id: 'opt-w2a',
+            name: 'Asymmetric Wrap Wool-Linen Blazer',
+            detail: 'Tailored drape • ₹3,890',
+            image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-w2b',
+            name: 'Boned Flax Corset & Palazzo Co-ord',
+            detail: 'Breathable twill • ₹3,650',
+            image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-w3',
+          brand: 'Velmora',
+          specialty: 'Accessories',
+          gender: 'women',
+          title: 'Crescent Cactus-Leather Tote vs. Woven Brass-Clasp Clutch',
+          subtitle: 'Pick Velmora’s zero-waste accessory hero',
+          coverImage: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#DDD2C5',
+          optionA: {
+            id: 'opt-w3a',
+            name: 'Aubergine Crescent Shoulder Bag',
+            detail: 'Plant-based Nopal • ₹1,790',
+            image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-w3b',
+            name: 'Handwoven Cane & Brass Frame Clutch',
+            detail: 'Artisan brass lock • ₹1,450',
+            image: 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-w4',
+          brand: 'Get Ready With Kids (GRWK)',
+          specialty: 'Innovative kidswear',
+          gender: 'women',
+          title: 'Expandable Cuff Dungaree vs. Reversible Mulmul Play Dress',
+          subtitle: 'Co-design GRWK’s grow-with-me kidswear edit',
+          coverImage: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#C7D0BE',
+          optionA: {
+            id: 'opt-w4a',
+            name: '3-Stage Grow-Hem Organic Dungaree',
+            detail: 'Fits 2 extra years • ₹1,190',
+            image: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-w4b',
+            name: 'Reversible Botanical Mulmul Dress',
+            detail: 'Two prints in one • ₹990',
+            image: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-w5',
+          brand: 'Rangrez',
+          specialty: 'Indian streetwear',
+          gender: 'women',
+          title: 'Kalamkari Oversized Shirt vs. Bandhani Utility Vest',
+          subtitle: 'Round 2 • Help Rangrez lock small-batch yardage',
+          coverImage: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#D8CFC2',
+          optionA: {
+            id: 'opt-w5a',
+            name: 'Kalamkari Patchwork Boxy Shirt',
+            detail: '100% handloom cotton • ₹1,690',
+            image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-w5b',
+            name: 'Tie-Dye Bandhani Multi-Pocket Vest',
+            detail: 'Natural madder dye • ₹1,550',
+            image: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-w6',
+          brand: 'Southbond',
+          specialty: 'High fashion retail',
+          gender: 'women',
+          title: 'Pleated Column Midi vs. Structured Cape Trench',
+          subtitle: 'Round 2 • Southbond Autumn Capsule poll',
+          coverImage: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#CEC6D4',
+          optionA: {
+            id: 'opt-w6a',
+            name: 'Knife-Pleat Raw Silk Column Dress',
+            detail: 'Zero-scrap pattern • ₹3,290',
+            image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-w6b',
+            name: 'Cropped Architectural Cape Trench',
+            detail: 'Water-repellent cotton • ₹3,790',
+            image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+
+        // --- MEN / MASCULINE CURATIONS ---
+        {
+          id: 'bvc-m1',
+          brand: 'Rangrez',
+          specialty: 'Indian streetwear',
+          gender: 'men',
+          title: 'Indigo Block-Print Overshirt vs. Handloom Cargo Trouser',
+          subtitle: 'Vote on Rangrez’s menswear street drop',
+          coverImage: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#BCC5D2',
+          optionA: {
+            id: 'opt-m1a',
+            name: 'Dabu Indigo Boxy Overshirt',
+            detail: '160 GSM Kala cotton • ₹1,890',
+            image: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-m1b',
+            name: 'Slub Cotton 6-Pocket Street Cargo',
+            detail: 'Reinforced gusset • ₹2,150',
+            image: 'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-m2',
+          brand: 'Southbond',
+          specialty: 'High fashion retail',
+          gender: 'men',
+          title: 'Unstructured Linen Blazer vs. Pleated Double-Dart Trouser',
+          subtitle: 'Select Southbond’s tailored menswear anchor',
+          coverImage: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#CFC9C0',
+          optionA: {
+            id: 'opt-m2a',
+            name: 'Deconstructed Flax-Wool Blazer',
+            detail: 'Half-lined breathable • ₹3,950',
+            image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-m2b',
+            name: 'Architectural Double-Pleat Trouser',
+            detail: 'Organic twill drape • ₹2,490',
+            image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-m3',
+          brand: 'Velmora',
+          specialty: 'Accessories',
+          gender: 'men',
+          title: 'Modular Crossbody Sling vs. Vegetable-Tanned Card Folio',
+          subtitle: 'Pick Velmora’s everyday menswear carry',
+          coverImage: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#C7C2BA',
+          optionA: {
+            id: 'opt-m3a',
+            name: 'Recycled Canvas & Cork Tech Sling',
+            detail: 'Weather-sealed zip • ₹1,650',
+            image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-m3b',
+            name: 'Minimalist Braided Belt & Card Folio',
+            detail: 'Zero-waste offcut craft • ₹1,190',
+            image: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-m4',
+          brand: 'Get Ready With Kids (GRWK)',
+          specialty: 'Innovative kidswear',
+          gender: 'men',
+          title: 'Convertible Zip-Off Kid Cargo vs. Organic Waffle Hoodie',
+          subtitle: 'Vote on GRWK’s durable junior essentials',
+          coverImage: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#C2CCB8',
+          optionA: {
+            id: 'opt-m4a',
+            name: '2-in-1 Zip-Off Adventure Cargo',
+            detail: 'Shorts + full pant • ₹1,250',
+            image: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-m4b',
+            name: 'Expandable-Cuff Organic Waffle Hoodie',
+            detail: 'Grows 2 sizes • ₹1,090',
+            image: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-m5',
+          brand: 'Rangrez',
+          specialty: 'Indian streetwear',
+          gender: 'men',
+          title: 'Khadi Denim Work Jacket vs. Embroidered Camp Shirt',
+          subtitle: 'Round 2 • Rangrez handloom menswear vote',
+          coverImage: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#C6CED8',
+          optionA: {
+            id: 'opt-m5a',
+            name: 'Raw Khadi Selvedge Chore Jacket',
+            detail: 'Hand-loomed twill • ₹2,790',
+            image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-m5b',
+            name: 'Kantha-Stitch Relaxed Camp Shirt',
+            detail: 'Breathable mul-cotton • ₹1,590',
+            image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+        {
+          id: 'bvc-m6',
+          brand: 'Southbond',
+          specialty: 'High fashion retail',
+          gender: 'men',
+          title: 'Mandarin-Collar Silk-Cotton Tunic vs. Minimalist Knit Polo',
+          subtitle: 'Round 2 • Southbond smart-casual edit',
+          coverImage: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80',
+          accentHex: '#D3CCC4',
+          optionA: {
+            id: 'opt-m6a',
+            name: 'Architectural Mandarin Placket Shirt',
+            detail: 'Concealed buttons • ₹2,390',
+            image: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=800&q=80',
+          },
+          optionB: {
+            id: 'opt-m6b',
+            name: 'Fully-Fashioned Merino-Cotton Polo',
+            detail: 'Zero yarn waste • ₹2,190',
+            image: 'https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?auto=format&fit=crop&w=800&q=80',
+          },
+        },
+      ],
+
+      // Expanded Product Catalog across all 4 Partner Brands & Price Bands (₹690 – ₹3,950)
+      products: [
+        // --- WOMENSWEAR & UNISEX ---
+        {
+          id: 'prod-w1',
+          genderTarget: 'women',
+          brand: 'Rangrez',
+          name: 'Ajrakh Hand-Block Cropped Bomber',
+          category: 'Streetwear & Layers',
+          fabric: '100% Handloom Cotton',
+          silhouette: 'Relaxed',
+          paletteId: 'pal-indigo',
+          price: 2490,
+          accentHex: '#BCC4D1',
+          image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 188,
+          passVotes: 22,
+          baseRating: 4.8,
+          baseReviewCount: 34,
+          tags: ['Artisan Craft', 'Natural Indigo', 'Small Batch'],
+          description: 'Reversible cropped street bomber stamped with natural indigo and madder blocks by Kutch artisans.',
+        },
+        {
+          id: 'prod-w2',
+          genderTarget: 'women',
+          brand: 'Southbond',
+          name: 'Asymmetric Wrap Linen Blazer',
+          category: 'Tailoring & Dresses',
+          fabric: 'European Flax Linen',
+          silhouette: 'Tailored',
+          paletteId: 'pal-ivory',
+          price: 3890,
+          accentHex: '#DDD5C7',
+          image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 174,
+          passVotes: 28,
+          baseRating: 4.7,
+          baseReviewCount: 29,
+          tags: ['Runway Cut', 'Breathable Linen', 'Zero Deadstock'],
+          description: 'Architectural single-tie wrap blazer engineered to drape cleanly across two size intervals.',
+        },
+        {
+          id: 'prod-w3',
+          genderTarget: 'women',
+          brand: 'Southbond',
+          name: 'High-Waist Wide-Leg Linen Trouser',
+          category: 'Bottoms',
+          fabric: 'Cotton-Linen Blend',
+          silhouette: 'Wide-Leg',
+          paletteId: 'pal-sage',
+          price: 1790,
+          accentHex: '#C6CCB9',
+          image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 165,
+          passVotes: 24,
+          baseRating: 4.6,
+          baseReviewCount: 31,
+          tags: ['Deep Pockets', 'Fluid Drape', 'Everyday Staple'],
+          description: 'Tailored front waistband with concealed back elastic for all-day comfort and lower return rates.',
+        },
+        {
+          id: 'prod-w4',
+          genderTarget: 'women',
+          brand: 'Rangrez',
+          name: 'Botanical Madder Midi Wrap Dress',
+          category: 'Tailoring & Dresses',
+          fabric: 'Hand-Spun Kala Cotton',
+          silhouette: 'Fitted',
+          paletteId: 'pal-aubergine',
+          price: 1650,
+          accentHex: '#C9BCCD',
+          image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 192,
+          passVotes: 19,
+          baseRating: 4.9,
+          baseReviewCount: 42,
+          tags: ['Botanical Dye', 'Adjustable Waist', 'Zero Synthetic'],
+          description: 'Dyed in small copper vats using pomegranate rind and madder root—produced strictly against community votes.',
+        },
+        {
+          id: 'prod-w5',
+          genderTarget: 'women',
+          brand: 'Velmora',
+          name: 'Aubergine Nopal Crescent Shoulder Bag',
+          category: 'Accessories',
+          fabric: 'Plant-Based Cactus Leather',
+          silhouette: 'Tailored',
+          paletteId: 'pal-aubergine',
+          price: 1790,
+          accentHex: '#D2C4D8',
+          image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 204,
+          passVotes: 17,
+          baseRating: 4.8,
+          baseReviewCount: 47,
+          tags: ['Cruelty-Free', 'Recycled Brass', 'Most Loved'],
+          description: 'Structured half-moon bag crafted from organic prickly-pear biomaterial with organic cotton lining.',
+        },
+        {
+          id: 'prod-w6',
+          genderTarget: 'women',
+          brand: 'Southbond',
+          name: 'Zero-Waste Ribbed Mock-Neck Knit',
+          category: 'Tops & Shirts',
+          fabric: 'Combed Organic Knit',
+          silhouette: 'Fitted',
+          paletteId: 'pal-charcoal',
+          price: 1290,
+          accentHex: '#D6D3DC',
+          image: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 181,
+          passVotes: 21,
+          baseRating: 4.7,
+          baseReviewCount: 36,
+          tags: ['Zero Cutting Scrap', 'All-Season', 'Ideal Price'],
+          description: 'Knitted to exact panel geometry on flat-bed machines so zero yarn is wasted on the cutting table.',
+        },
+
+        // --- MENSWEAR ---
+        {
+          id: 'prod-m1',
+          genderTarget: 'men',
+          brand: 'Rangrez',
+          name: 'Dabu Indigo Handloom Boxy Overshirt',
+          category: 'Streetwear & Layers',
+          fabric: '100% Kala Cotton',
+          silhouette: 'Relaxed',
+          paletteId: 'pal-indigo',
+          price: 1890,
+          accentHex: '#BCC4D1',
+          image: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 194,
+          passVotes: 21,
+          baseRating: 4.8,
+          baseReviewCount: 39,
+          tags: ['Mud-Resist Indigo', 'Breathable', 'Street Fit'],
+          description: 'Relaxed boxy overshirt crafted in breathable 160 GSM handloom cotton with corozo nut buttons.',
+        },
+        {
+          id: 'prod-m2',
+          genderTarget: 'men',
+          brand: 'Southbond',
+          name: 'Deconstructed Flax-Linen Tailored Blazer',
+          category: 'Tailoring & Dresses',
+          fabric: 'European Flax Linen',
+          silhouette: 'Tailored',
+          paletteId: 'pal-ivory',
+          price: 3950,
+          accentHex: '#DDD5C7',
+          image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 169,
+          passVotes: 27,
+          baseRating: 4.7,
+          baseReviewCount: 26,
+          tags: ['Unlined Drape', 'High-Fashion Cut', 'Zero Overstock'],
+          description: 'Soft-shouldered architectural blazer designed to dress up tees or layer cleanly over crisp shirts.',
+        },
+        {
+          id: 'prod-m3',
+          genderTarget: 'men',
+          brand: 'Southbond',
+          name: 'Double-Pleat Organic Twill Trouser',
+          category: 'Bottoms',
+          fabric: 'Organic Cotton Twill',
+          silhouette: 'Wide-Leg',
+          paletteId: 'pal-sage',
+          price: 2290,
+          accentHex: '#C6CCB9',
+          image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 158,
+          passVotes: 30,
+          baseRating: 4.6,
+          baseReviewCount: 24,
+          tags: ['Relaxed Taper', 'Deep Pockets', 'All-Day Ease'],
+          description: 'Fluid double-pleated trouser with an adjustable side-tab waist that eliminates belt bulk.',
+        },
+        {
+          id: 'prod-m4',
+          genderTarget: 'men',
+          brand: 'Rangrez',
+          name: 'Kantha-Stitch Relaxed Camp Shirt',
+          category: 'Tops & Shirts',
+          fabric: 'Hand-Spun Mul Cotton',
+          silhouette: 'Relaxed',
+          paletteId: 'pal-ivory',
+          price: 1490,
+          accentHex: '#E0DBD1',
+          image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 185,
+          passVotes: 18,
+          baseRating: 4.8,
+          baseReviewCount: 35,
+          tags: ['Hand Embroidery', 'Airy Weave', 'Best Value'],
+          description: 'Minimalist camp-collar shirt accented with tonal hand-running stitch along the placket.',
+        },
+        {
+          id: 'prod-m5',
+          genderTarget: 'men',
+          brand: 'Velmora',
+          name: 'Recycled Canvas & Cork Crossbody Sling',
+          category: 'Accessories',
+          fabric: 'Organic Canvas & Cork',
+          silhouette: 'Tailored',
+          paletteId: 'pal-charcoal',
+          price: 1650,
+          accentHex: '#C9C6CE',
+          image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 177,
+          passVotes: 23,
+          baseRating: 4.7,
+          baseReviewCount: 31,
+          tags: ['Weather-Resistant', 'Zero-Waste Trim', 'Everyday Carry'],
+          description: 'Compact modular sling built from deadstock marine canvas and harvested Portuguese cork.',
+        },
+        {
+          id: 'prod-m6',
+          genderTarget: 'men',
+          brand: 'Southbond',
+          name: 'Zero-Waste Fine-Knit Polo Shirt',
+          category: 'Tops & Shirts',
+          fabric: 'Combed Organic Knit',
+          silhouette: 'Fitted',
+          paletteId: 'pal-aubergine',
+          price: 1990,
+          accentHex: '#CEC2D4',
+          image: 'https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 162,
+          passVotes: 25,
+          baseRating: 4.6,
+          baseReviewCount: 28,
+          tags: ['Seamless Knit', 'Breathable Collar', 'Smart Casual'],
+          description: 'Fully-fashioned knit polo shaped directly on the loom to prevent cutting-room fabric waste.',
+        },
+
+        // --- UNISEX ACCESSORIES & INNOVATIVE KIDSWEAR (GRWK + VELMORA) ---
+        {
+          id: 'prod-u1',
+          genderTarget: 'unisex',
+          brand: 'Get Ready With Kids (GRWK)',
+          name: '3-Stage Grow-With-Me Organic Dungaree',
+          category: 'Kidswear',
+          fabric: 'GOTS Organic Cotton',
+          silhouette: 'Relaxed',
+          paletteId: 'pal-sage',
+          price: 1190,
+          accentHex: '#C7D0BE',
+          image: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 196,
+          passVotes: 14,
+          baseRating: 4.9,
+          baseReviewCount: 44,
+          tags: ['Extends 2 Sizes', 'Soft Organic', 'Parent Favorite'],
+          description: 'Adjustable coconut-button straps and roll-lock cuffs extend garment lifespan by up to 24 months.',
+        },
+        {
+          id: 'prod-u2',
+          genderTarget: 'unisex',
+          brand: 'Velmora',
+          name: 'Upcycled Offcut Braided Belt & Card Sleeve',
+          category: 'Accessories',
+          fabric: 'Upcycled Woven Trim',
+          silhouette: 'Tailored',
+          paletteId: 'pal-ivory',
+          price: 790,
+          accentHex: '#DDD5C7',
+          image: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80',
+          loveVotes: 171,
+          passVotes: 20,
+          baseRating: 4.7,
+          baseReviewCount: 27,
+          tags: ['100% Offcut Craft', 'Unisex Gift', 'Under ₹1,000'],
+          description: 'Hand-braided from surplus textile strips that would otherwise be discarded during bag assembly.',
+        },
+      ],
+
+      initialReviews: [
+        {
+          id: 'rev-1',
+          productId: 'prod-w1',
+          author: 'Riya M.',
+          rating: 5,
+          tag: 'Artisan Craft',
+          comment: 'The indigo block-print weight is spot on—structured enough for evenings without feeling heavy.',
+          date: '2h ago',
+        },
+        {
+          id: 'rev-2',
+          productId: 'prod-m1',
+          author: 'Kabir S.',
+          rating: 5,
+          tag: 'Breathable',
+          comment: 'Love the boxy drape on this overshirt. Zero synthetic feel and washes cleanly.',
+          date: '4h ago',
+        },
+        {
+          id: 'rev-3',
+          productId: 'prod-u1',
+          author: 'Sneha & Arjun',
+          rating: 5,
+          tag: 'Extends 2 Sizes',
+          comment: 'The extendable cuffs actually work—my 4-year-old has worn it through two growth spurts!',
+          date: '1d ago',
+        },
+      ],
+
+      // 3 Active Consumer Surveys (+5 points each)
+      surveys: [
+        {
+          id: 'srv-rangrez-drop',
+          title: 'Rangrez Streetwear: Craft & Fit Poll',
+          brand: 'Rangrez',
+          duration: '45 sec',
+          points: 5,
+          tag: 'Indian Streetwear',
+          description: 'Tell Rangrez which handloom textures and relaxed cuts deserve small-batch production next month.',
+          questions: [
+            {
+              id: 'q1',
+              question: 'Which traditional craft translates best into modern daily streetwear?',
+              options: ['Indigo Dabu / Ajrakh Block Print', 'Hand-Spun Khadi Denim', 'Pochampally Ikat Weave', 'Tonal Kantha Embroidery'],
+            },
+            {
+              id: 'q2',
+              question: 'What is your ideal price band for handcrafted streetwear?',
+              options: ['₹1,000 – ₹1,500', '₹1,500 – ₹2,200', '₹2,200 – ₹3,000', '₹3,000+ for outerwear'],
+            },
+          ],
+        },
+        {
+          id: 'srv-southbond-tailoring',
+          title: 'Southbond Capsule: Silhouette & Fabric Check',
+          brand: 'Southbond',
+          duration: '60 sec',
+          points: 5,
+          tag: 'High Fashion Retail',
+          description: 'Help Southbond cut deadstock by validating breathable tailoring weights before bulk weaving.',
+          questions: [
+            {
+              id: 'q1',
+              question: 'Which textile do you trust most for structured high-fashion pieces?',
+              options: ['100% European Flax Linen', 'Organic Cotton-Sateen Twill', 'Zero-Waste Combed Knit', 'Raw Mulberry Silk Blend'],
+            },
+            {
+              id: 'q2',
+              question: 'What stops you from buying tailored pieces online?',
+              options: ['Uncertain shoulder/waist fit', 'Fabric looks too stiff', 'Price vs wear-frequency', 'Limited color choices'],
+            },
+          ],
+        },
+        {
+          id: 'srv-velmora-grwk',
+          title: 'Velmora & GRWK: Circular Everyday Essentials',
+          brand: 'Velmora × GRWK',
+          duration: '40 sec',
+          points: 5,
+          tag: 'Accessories & Kidswear',
+          description: 'Share your thoughts on plant-based accessories and grow-with-me kidswear durability.',
+          questions: [
+            {
+              id: 'q1',
+              question: 'Which circular innovation matters most to your household?',
+              options: ['Plant-based leather alternatives', 'Grow-with-me extendable kidswear', 'Upcycled offcut small goods', 'Repairable modular hardware'],
+            },
+            {
+              id: 'q2',
+              question: 'Would you pre-order validated drops using MOSAIC reward discounts?',
+              options: ['Yes, for 10%–22% member savings', 'Yes, to prevent fashion waste', 'Only for everyday staples', 'Prefer ready-to-ship drops'],
+            },
+          ],
+        },
+      ],
+
+      // Exact Discount Reward Tiers Requested
+      discountTiers: [
+        {
+          id: 'disc-100',
+          code: 'MOSAIC5',
+          cost: 100,
+          pct: 5,
+          minOrder: 500,
+          label: '5% Off Orders Above ₹500',
+        },
+        {
+          id: 'disc-250',
+          code: 'MOSAIC10',
+          cost: 250,
+          pct: 10,
+          minOrder: 1000,
+          label: '10% Off Orders Above ₹1,000',
+        },
+        {
+          id: 'disc-500',
+          code: 'MOSAIC15',
+          cost: 500,
+          pct: 15,
+          minOrder: 1500,
+          label: '15% Off Orders Above ₹1,500',
+        },
+        {
+          id: 'disc-1000',
+          code: 'MOSAIC20',
+          cost: 1000,
+          pct: 20,
+          minOrder: 2000,
+          label: '20% Off Orders Above ₹2,000',
+        },
+        {
+          id: 'disc-2000',
+          code: 'MOSAIC22',
+          cost: 2000,
+          pct: 22,
+          minOrder: 3500,
+          label: '22% Off Orders Above ₹3,500',
+        },
+      ],
+    };
+
+    // -----------------------------------------------------------------------
+    // Authentication & Per-User Activity Persistence
+    // -----------------------------------------------------------------------
+    const AUTH_ACCOUNTS_KEY = 'mosaic_consumer_accounts_v2';
+    const AUTH_SESSION_KEY = 'mosaic_consumer_session_v2';
+
+    function getSeededAccounts() {
+      return [
+        {
+          id: 'usr-demo-ananya',
+          fullName: 'Ananya Sharma',
+          gender: 'Woman',
+          birthdate: '2003-08-14',
+          country: 'India',
+          phone: '+91 98765 43210',
+          email: 'ananya@mosaic.in',
+          address: '42 Heritage Lane, Navrangpura, Ahmedabad 380009',
+          username: 'ananya',
+          password: 'mosaic123',
+          verified: true,
+          provider: 'email',
+          createdAt: '2026-01-15T10:00:00Z',
+        },
+      ];
+    }
+
+    function loadAccounts() {
+      try {
+        const raw = window.localStorage.getItem(AUTH_ACCOUNTS_KEY);
+        if (!raw) {
+          const seeded = getSeededAccounts();
+          window.localStorage.setItem(AUTH_ACCOUNTS_KEY, JSON.stringify(seeded));
+          return seeded;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : getSeededAccounts();
+      } catch (e) {
+        return getSeededAccounts();
+      }
+    }
+
+    function saveAccounts(accounts) {
+      try {
+        window.localStorage.setItem(AUTH_ACCOUNTS_KEY, JSON.stringify(accounts));
+      } catch (e) {
+        console.warn('Account storage error:', e);
+      }
+    }
+
+    const AuthSystem = {
+      view: 'login', // 'login' | 'signup-step1' | 'signup-step2' | 'verify' | 'signup-success' | 'forgot' | 'reset-confirm' | 'transition'
+      currentUser: null,
+      pendingUser: null,
+      pendingResetAccountId: null,
+      verificationCode: '482910',
+      campaignIndex: 0,
+      loading: false,
+      showPassword: false,
+      showConfirmPassword: false,
+      errorBanner: '',
+      infoBanner: '',
+      fieldErrors: {},
+
+      editorialPlates: [
+        {
+          image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1400&q=85',
+          caption: 'Rangrez × Southbond • Collective Fashion Mosaic',
+        },
+        {
+          image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1400&q=85',
+          caption: 'Small-Batch Tailoring • Voices Woven Into Design',
+        },
+        {
+          image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1400&q=85',
+          caption: 'Velmora × GRWK • Ideas & Styles Combined',
+        },
+      ],
+
+      forms: {
+        login: { identifier: '', password: '', remember: true },
+        signup1: { fullName: '', gender: 'Woman', birthdate: '', country: 'India', phone: '', email: '' },
+        signup2: { username: '', password: '', confirmPassword: '', terms: false },
+        verify: { code: '' },
+        forgot: { identifier: '' },
+        reset: { newPassword: '', confirmPassword: '' },
+      },
+
+      init() {
+        try {
+          const sessionRaw = window.localStorage.getItem(AUTH_SESSION_KEY);
+          if (sessionRaw) {
+            const session = JSON.parse(sessionRaw);
+            const accounts = loadAccounts();
+            const found = accounts.find(a => a.id === session.userId);
+            if (found) {
+              this.currentUser = found;
+              this.launchApp();
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn('Session check fallback:', e);
+        }
+        this.showPortal('login');
+      },
+
+      showPortal(viewName) {
+        this.view = viewName;
+        this.errorBanner = '';
+        this.infoBanner = '';
+        this.fieldErrors = {};
+        this.showPassword = false;
+        this.showConfirmPassword = false;
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('flex');
+        const portal = document.getElementById('auth-portal-root');
+        portal.classList.remove('hidden');
+        this.render();
+      },
+
+      selectEditorialPlate(idx) {
+        this.campaignIndex = idx;
+        this.render();
+      },
+
+      fillDemoCredentials() {
+        this.forms.login.identifier = 'ananya@mosaic.in';
+        this.forms.login.password = 'mosaic123';
+        this.errorBanner = '';
+        this.fieldErrors = {};
+        this.infoBanner = 'Demo consumer account loaded. Press Sign In to enter.';
+        this.render();
+      },
+
+      togglePasswordField(inputId, btnId, stateKey) {
+        this[stateKey] = !this[stateKey];
+        const inp = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        if (inp) inp.type = this[stateKey] ? 'text' : 'password';
+        if (btn) btn.textContent = this[stateKey] ? 'Hide' : 'Show';
+      },
+
+      updatePasswordStrengthUI(pw) {
+        this.forms.signup2.password = pw;
+        const container = document.getElementById('signup-pw-strength');
+        if (!container) return;
+        if (!pw) {
+          container.innerHTML = '';
+          return;
+        }
+        const strength = this.getPasswordStrength(pw);
+        container.innerHTML = `
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <div class="flex gap-1 flex-1">
+              ${[1, 2, 3, 4].map(n => `<div class="h-1 flex-1 rounded-full ${n <= strength.score ? 'bg-[#35213D]' : 'bg-[#252329]/10'}"></div>`).join('')}
+            </div>
+            <span class="text-[10px] font-bold text-[#35213D]">${strength.label}</span>
+          </div>
+        `;
+      },
+
+      persistSession(user, remember = true) {
+        this.currentUser = user;
+        try {
+          if (remember) {
+            window.localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ userId: user.id, remember: true }));
+          } else {
+            window.localStorage.removeItem(AUTH_SESSION_KEY);
+          }
+        } catch (e) {
+          console.warn('Session save warning:', e);
+        }
+      },
+
+      logout() {
+        this.currentUser = null;
+        try {
+          window.localStorage.removeItem(AUTH_SESSION_KEY);
+        } catch (e) {}
+        this.forms.login.password = '';
+        this.showPortal('login');
+        this.infoBanner = 'You have been signed out. Your votes, wishlist, and profile remain saved.';
+        this.render();
+      },
+
+      launchApp() {
+        document.getElementById('auth-portal-root').classList.add('hidden');
+        const shell = document.getElementById('app-shell');
+        shell.classList.remove('hidden');
+        shell.classList.add('flex');
+        App.initForUser(this.currentUser);
+      },
+
+      // --- Login Submit ---
+      handleLoginSubmit(event) {
+        event.preventDefault();
+        if (this.loading) return;
+        this.errorBanner = '';
+        this.infoBanner = '';
+        this.fieldErrors = {};
+
+        const idVal = (this.forms.login.identifier || '').trim().toLowerCase();
+        const pwVal = this.forms.login.password || '';
+
+        if (!idVal) this.fieldErrors.identifier = 'Please enter your email address or @username.';
+        if (!pwVal) this.fieldErrors.password = 'Please enter your password.';
+        if (Object.keys(this.fieldErrors).length) {
+          this.render();
+          return;
+        }
+
+        this.loading = true;
+        this.render();
+
+        setTimeout(() => {
+          const accounts = loadAccounts();
+          const cleanId = idVal.replace(/^@/, '');
+          const matched = accounts.find(
+            acc =>
+              (acc.email && acc.email.toLowerCase() === cleanId) ||
+              (acc.username && acc.username.toLowerCase() === cleanId)
+          );
+
+          if (!matched || matched.password !== pwVal) {
+            this.loading = false;
+            this.errorBanner = 'Invalid credentials. Check your email/username and password, or click Fill Demo Account.';
+            this.render();
+            return;
+          }
+
+          this.loading = false;
+          this.persistSession(matched, this.forms.login.remember);
+          this.view = 'transition';
+          this.render();
+          setTimeout(() => this.launchApp(), 1000);
+        }, 280);
+      },
+
+      // --- Google One-Tap Demo Sign-In ---
+      handleGoogleAuth() {
+        if (this.loading) return;
+        this.loading = true;
+        this.render();
+
+        setTimeout(() => {
+          const accounts = loadAccounts();
+          let googleAcc = accounts.find(a => a.email === 'meera.google@mosaic.in');
+          if (!googleAcc) {
+            googleAcc = {
+              id: 'usr-google-' + Date.now(),
+              fullName: 'Meera Kapoor',
+              gender: 'Woman',
+              birthdate: '2002-05-18',
+              country: 'India',
+              phone: '+91 98201 44110',
+              email: 'meera.google@mosaic.in',
+              address: '18 Linking Road, Bandra West, Mumbai 400050',
+              username: 'meerakapoor',
+              password: 'google-session-local',
+              verified: true,
+              provider: 'google',
+              createdAt: new Date().toISOString(),
+            };
+            accounts.push(googleAcc);
+            saveAccounts(accounts);
+          }
+          this.loading = false;
+          this.persistSession(googleAcc, true);
+          this.view = 'transition';
+          this.render();
+          setTimeout(() => this.launchApp(), 950);
+        }, 280);
+      },
+
+      // --- Sign-Up Step 1: Identity Details ---
+      handleSignupStep1(event) {
+        event.preventDefault();
+        this.errorBanner = '';
+        this.fieldErrors = {};
+        const s1 = this.forms.signup1;
+
+        if (!s1.fullName.trim()) this.fieldErrors.fullName = 'Full name is required.';
+        if (!s1.birthdate) this.fieldErrors.birthdate = 'Please select your birthdate.';
+        if (!s1.country.trim()) this.fieldErrors.country = 'Please enter your country.';
+        if (!s1.phone.trim() || s1.phone.replace(/\D/g, '').length < 7) {
+          this.fieldErrors.phone = 'Enter a valid phone number.';
+        }
+        if (s1.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s1.email.trim())) {
+          this.fieldErrors.email = 'Enter a valid email address or leave blank.';
+        }
+
+        if (Object.keys(this.fieldErrors).length) {
+          this.render();
+          return;
+        }
+
+        if (!this.forms.signup2.username) {
+          const base = s1.fullName.trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'member';
+          this.forms.signup2.username = base + Math.floor(10 + Math.random() * 89);
+        }
+
+        this.view = 'signup-step2';
+        this.render();
+      },
+
+      // --- Sign-Up Step 2: Username & Password ---
+      handleSignupStep2(event) {
+        event.preventDefault();
+        if (this.loading) return;
+        this.errorBanner = '';
+        this.fieldErrors = {};
+        const s1 = this.forms.signup1;
+        const s2 = this.forms.signup2;
+        const cleanUser = (s2.username || '').trim().toLowerCase().replace(/^@/, '');
+
+        if (!cleanUser || cleanUser.length < 3) {
+          this.fieldErrors.username = 'Choose a username with at least 3 characters.';
+        }
+        if (!s2.password || s2.password.length < 6) {
+          this.fieldErrors.password = 'Password must be at least 6 characters.';
+        }
+        if (s2.password !== s2.confirmPassword) {
+          this.fieldErrors.confirmPassword = 'Passwords do not match.';
+        }
+        if (!s2.terms) {
+          this.fieldErrors.terms = 'Please accept the Terms & collective fashion commitment.';
+        }
+
+        const accounts = loadAccounts();
+        if (accounts.some(a => a.username.toLowerCase() === cleanUser)) {
+          this.fieldErrors.username = 'That @username is already taken.';
+        }
+        if (s1.email.trim() && accounts.some(a => a.email && a.email.toLowerCase() === s1.email.trim().toLowerCase())) {
+          this.errorBanner = 'An account with this email already exists. Please sign in.';
+        }
+
+        if (Object.keys(this.fieldErrors).length || this.errorBanner) {
+          this.render();
+          return;
+        }
+
+        this.loading = true;
+        this.render();
+
+        setTimeout(() => {
+          const newUser = {
+            id: 'usr-' + Date.now(),
+            fullName: s1.fullName.trim(),
+            gender: s1.gender,
+            birthdate: s1.birthdate,
+            country: s1.country.trim(),
+            phone: s1.phone.trim(),
+            email: s1.email.trim().toLowerCase(),
+            address: '',
+            username: cleanUser,
+            password: s2.password,
+            verified: !s1.email.trim(),
+            provider: 'email',
+            createdAt: new Date().toISOString(),
+          };
+
+          this.loading = false;
+          if (newUser.email) {
+            this.pendingUser = newUser;
+            this.verificationCode = String(Math.floor(100000 + Math.random() * 900000));
+            this.forms.verify.code = '';
+            this.view = 'verify';
+          } else {
+            accounts.push(newUser);
+            saveAccounts(accounts);
+            this.persistSession(newUser, true);
+            this.view = 'signup-success';
+          }
+          this.render();
+        }, 300);
+      },
+
+      handleVerifySubmit(event) {
+        event.preventDefault();
+        this.errorBanner = '';
+        const entered = (this.forms.verify.code || '').trim();
+        if (entered.length !== 6) {
+          this.errorBanner = 'Enter the 6-digit verification code (or click Auto-Fill Demo Code below).';
+          this.render();
+          return;
+        }
+        const accounts = loadAccounts();
+        const verifiedUser = { ...this.pendingUser, verified: true };
+        accounts.push(verifiedUser);
+        saveAccounts(accounts);
+        this.pendingUser = null;
+        this.persistSession(verifiedUser, true);
+        this.view = 'signup-success';
+        this.render();
+      },
+
+      enterAppAfterSignup() {
+        this.view = 'transition';
+        this.render();
+        setTimeout(() => this.launchApp(), 900);
+      },
+
+      handleForgotSubmit(event) {
+        event.preventDefault();
+        this.errorBanner = '';
+        const query = (this.forms.forgot.identifier || '').trim().toLowerCase().replace(/^@/, '');
+        if (!query) {
+          this.errorBanner = 'Enter your registered email address or @username.';
+          this.render();
+          return;
+        }
+        const accounts = loadAccounts();
+        const found = accounts.find(
+          a => (a.email && a.email.toLowerCase() === query) || a.username.toLowerCase() === query
+        );
+        if (!found) {
+          this.errorBanner = 'No consumer account matched that email or username.';
+          this.render();
+          return;
+        }
+        this.pendingResetAccountId = found.id;
+        this.forms.reset = { newPassword: '', confirmPassword: '' };
+        this.view = 'reset-confirm';
+        this.render();
+      },
+
+      handleResetSubmit(event) {
+        event.preventDefault();
+        this.errorBanner = '';
+        const { newPassword, confirmPassword } = this.forms.reset;
+        if (!newPassword || newPassword.length < 6) {
+          this.errorBanner = 'New password must be at least 6 characters.';
+          this.render();
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          this.errorBanner = 'Passwords do not match.';
+          this.render();
+          return;
+        }
+        const accounts = loadAccounts();
+        const idx = accounts.findIndex(a => a.id === this.pendingResetAccountId);
+        if (idx !== -1) {
+          accounts[idx].password = newPassword;
+          saveAccounts(accounts);
+          this.persistSession(accounts[idx], true);
+          this.pendingResetAccountId = null;
+          this.view = 'transition';
+          this.render();
+          setTimeout(() => this.launchApp(), 900);
+        }
+      },
+
+      getPasswordStrength(pw) {
+        if (!pw) return { score: 0, label: '' };
+        let score = 1;
+        if (pw.length >= 6) score++;
+        if (pw.length >= 9 && /[A-Z0-9]/.test(pw)) score++;
+        if (/[^A-Za-z0-9]/.test(pw)) score++;
+        const labels = ['', 'Weak', 'Fair', 'Strong', 'Editorial Grade'];
+        return { score, label: labels[score] };
+      },
+
+      renderBanners() {
+        let html = '';
+        if (this.errorBanner) {
+          html += `<div role="alert" class="mb-4 p-3 rounded-xl bg-red-950/10 border border-red-800/30 text-xs font-semibold text-red-900">${escapeHtml(this.errorBanner)}</div>`;
+        }
+        if (this.infoBanner) {
+          html += `<div class="mb-4 p-3 rounded-xl bg-sage-soft border border-sage-muted/50 text-xs font-semibold text-sage">${escapeHtml(this.infoBanner)}</div>`;
+        }
+        return html;
+      },
+
+      render() {
+        const root = document.getElementById('auth-portal-root');
+        if (!root) return;
+
+        if (this.view === 'transition') {
+          const firstName = this.currentUser ? this.currentUser.fullName.split(' ')[0] : 'Member';
+          root.innerHTML = `
+            <div class="min-h-screen w-full bg-[#35213D] text-white flex flex-col items-center justify-center p-6 text-center ms-form-enter">
+              <div class="flex items-center gap-3 mb-6">
+                <svg viewBox="0 0 24 24" class="w-7 h-7" aria-hidden="true">
+                  <rect x="2" y="2" width="8.8" height="8.8" rx="1.8" fill="#E8E3D9"/>
+                  <rect x="13.2" y="2" width="8.8" height="8.8" rx="1.8" fill="#A6A98B"/>
+                  <rect x="2.6" y="13.8" width="7.6" height="7.6" rx="1.4" fill="none" stroke="#E8E3D9" stroke-width="1.3"/>
+                  <rect x="13.2" y="13.2" width="8.8" height="8.8" rx="1.8" fill="#E8E3D9" fill-opacity="0.52"/>
+                </svg>
+                <span class="font-sans font-extrabold tracking-[0.28em] text-base text-[#E8E3D9]">MOSAIC</span>
+              </div>
+              <h2 class="font-serif text-3xl sm:text-4xl text-white">Welcome, ${escapeHtml(firstName)}.</h2>
+              <p class="text-xs sm:text-sm text-[#E8E3D9]/80 mt-2 tracking-wide">Assembling your curated feed &amp; saved preferences…</p>
+              <div class="w-56 h-[2px] bg-white/15 rounded-full overflow-hidden mt-7">
+                <div class="h-full bg-[#A6A98B] ms-line-progress"></div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const plate = this.editorialPlates[this.campaignIndex];
+
+        root.innerHTML = `
+          <div class="min-h-screen w-full flex flex-col lg:flex-row bg-[#E8E3D9]">
+            <!-- LEFT PANEL (58% Desktop / Compact Editorial Campaign Header on Mobile) -->
+            <aside class="relative w-full lg:w-[58%] h-[235px] sm:h-[275px] lg:h-auto lg:min-h-screen overflow-hidden bg-[#252329] shrink-0 flex flex-col justify-between p-6 sm:p-8 lg:p-12 select-none">
+              <!-- Architectural Mosaic Tile Backdrop -->
+              <svg class="absolute inset-0 w-full h-full opacity-45" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="800" height="1000" fill="#252329"/>
+                <rect x="420" y="120" width="260" height="310" rx="8" fill="#35213D"/>
+                <rect x="120" y="540" width="250" height="290" rx="8" fill="#35213D" opacity="0.65"/>
+                <rect x="395" y="455" width="160" height="160" rx="6" fill="none" stroke="#A6A98B" stroke-opacity="0.34" stroke-width="1.2"/>
+                <rect x="220" y="250" width="175" height="230" rx="6" fill="none" stroke="#E8E3D9" stroke-opacity="0.16" stroke-width="1"/>
+              </svg>
+
+              <img
+                src="${plate.image}"
+                alt="MOSAIC Editorial Campaign"
+                class="ms-editorial-motion absolute inset-0 w-full h-full object-cover object-center opacity-80"
+                onerror="this.style.display='none';"
+              />
+
+              <div class="absolute inset-0 bg-[#252329]/40"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#252329]/90 via-[#35213D]/25 to-[#252329]/55"></div>
+              <div class="pointer-events-none hidden lg:block absolute inset-8 border border-white/15 rounded-sm"></div>
+
+              <!-- TOP BAR: MOSAIC 2x2 TILE MARK + WORDMARK (Top-Right Badge Removed) -->
+              <div class="relative z-10 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <svg viewBox="0 0 24 24" class="w-6 h-6 shrink-0" aria-hidden="true">
+                    <rect x="2" y="2" width="8.8" height="8.8" rx="1.8" fill="#E8E3D9"/>
+                    <rect x="13.2" y="2" width="8.8" height="8.8" rx="1.8" fill="#A6A98B"/>
+                    <rect x="2.6" y="13.8" width="7.6" height="7.6" rx="1.4" fill="none" stroke="#E8E3D9" stroke-width="1.3"/>
+                    <rect x="13.2" y="13.2" width="8.8" height="8.8" rx="1.8" fill="#E8E3D9" fill-opacity="0.52"/>
+                  </svg>
+                  <span class="font-sans font-extrabold tracking-[0.28em] text-sm sm:text-base text-white">MOSAIC</span>
+                </div>
+              </div>
+
+              <!-- BOTTOM EDITORIAL STATEMENT -->
+              <div class="relative z-10 max-w-xl">
+                <div class="flex items-center gap-2.5 mb-2 sm:mb-3">
+                  <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.24em] text-[#A6A98B]">
+                    Fashion is a collective
+                  </span>
+                </div>
+                <h1 class="font-serif text-[28px] sm:text-4xl lg:text-[52px] leading-[1.06] text-white tracking-[-0.01em]">
+                  Fashion isn’t decided.<br/>It’s <span class="italic text-[#E8E3D9]">co-created.</span>
+                </h1>
+                <p class="mt-2 sm:mt-4 text-xs sm:text-sm lg:text-base text-[#E8E3D9]/90 font-medium tracking-wide">
+                  Your voice. Your choices. Your influence.
+                </p>
+
+                <div class="hidden lg:flex items-center justify-between mt-10 pt-5 border-t border-white/15">
+                  <span class="text-[11px] text-[#E8E3D9]/75 tracking-wider uppercase">${plate.caption}</span>
+                  <div class="flex items-center gap-2">
+                    ${this.editorialPlates.map((_, idx) => `
+                      <button
+                        type="button"
+                        onclick="AuthSystem.selectEditorialPlate(${idx})"
+                        aria-label="View editorial look ${idx + 1}"
+                        class="h-1.5 rounded-full transition-all duration-180 ${
+                          idx === this.campaignIndex ? 'w-8 bg-[#A6A98B]' : 'w-2.5 bg-white/30 hover:bg-white/60'
+                        }"
+                      ></button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- RIGHT PANEL (42% Desktop / Primary Focus on Mobile) -->
+            <section class="w-full lg:w-[42%] flex-1 flex items-center justify-center px-5 py-8 sm:px-10 lg:px-12 bg-[#E8E3D9]">
+              <div class="w-full max-w-[400px] ms-form-enter">
+                ${this.renderActiveForm()}
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      renderActiveForm() {
+        if (this.view === 'signup-step1') return this.renderSignupStep1();
+        if (this.view === 'signup-step2') return this.renderSignupStep2();
+        if (this.view === 'verify') return this.renderVerify();
+        if (this.view === 'signup-success') return this.renderSignupSuccess();
+        if (this.view === 'forgot') return this.renderForgot();
+        if (this.view === 'reset-confirm') return this.renderResetConfirm();
+        return this.renderLogin();
+      },
+
+      renderLogin() {
+        const f = this.forms.login;
+        return `
+          <div>
+            <div class="mb-6">
+              <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#35213D]">Fashion is a collective</span>
+              <h2 class="font-serif text-3xl sm:text-4xl text-[#252329] mt-1 leading-tight">Welcome back.</h2>
+              <p class="text-xs sm:text-sm text-[#252329]/70 mt-1">Ready to shape what’s next?</p>
+            </div>
+
+            ${this.renderBanners()}
+
+            <form onsubmit="AuthSystem.handleLoginSubmit(event)" class="space-y-4" novalidate>
+              <div>
+                <label for="login-id" class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1.5">Email or Username</label>
+                <input
+                  id="login-id"
+                  type="text"
+                  autocomplete="username"
+                  value="${escapeHtml(f.identifier)}"
+                  oninput="AuthSystem.forms.login.identifier = this.value"
+                  placeholder="ananya@mosaic.in or @ananya"
+                  class="ms-input w-full px-4 py-3 rounded-xl bg-white border ${this.fieldErrors.identifier ? 'border-red-700' : 'border-[#252329]/15'} text-sm text-[#252329]"
+                />
+                ${this.fieldErrors.identifier ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.identifier)}</p>` : ''}
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="login-pw" class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80">Password</label>
+                  <button type="button" onclick="AuthSystem.showPortal('forgot')" class="text-[11px] font-semibold text-[#35213D] hover:underline">Forgot password?</button>
+                </div>
+                <div class="relative">
+                  <input
+                    id="login-pw"
+                    type="${this.showPassword ? 'text' : 'password'}"
+                    autocomplete="current-password"
+                    value="${escapeHtml(f.password)}"
+                    oninput="AuthSystem.forms.login.password = this.value"
+                    placeholder="Enter your password"
+                    class="ms-input w-full px-4 py-3 pr-14 rounded-xl bg-white border ${this.fieldErrors.password ? 'border-red-700' : 'border-[#252329]/15'} text-sm text-[#252329]"
+                  />
+                  <button
+                    id="login-pw-toggle"
+                    type="button"
+                    onclick="AuthSystem.togglePasswordField('login-pw', 'login-pw-toggle', 'showPassword')"
+                    aria-label="Toggle password visibility"
+                    class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#252329]/65 hover:text-[#35213D]"
+                  >${this.showPassword ? 'Hide' : 'Show'}</button>
+                </div>
+                ${this.fieldErrors.password ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.password)}</p>` : ''}
+              </div>
+
+              <div class="flex items-center justify-between pt-0.5">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    ${f.remember ? 'checked' : ''}
+                    onchange="AuthSystem.forms.login.remember = this.checked"
+                    class="w-4 h-4 rounded accent-[#35213D]"
+                  />
+                  <span class="text-xs text-[#252329]/75">Remember me</span>
+                </label>
+
+                <button
+                  type="button"
+                  onclick="AuthSystem.fillDemoCredentials()"
+                  class="text-[11px] font-bold text-[#56644B] hover:text-[#35213D] underline underline-offset-4"
+                >Fill Demo Account</button>
+              </div>
+
+              <button
+                type="submit"
+                ${this.loading ? 'disabled' : ''}
+                class="w-full py-3.5 px-5 rounded-xl bg-[#35213D] hover:bg-[#25162B] disabled:opacity-60 text-white text-sm font-bold tracking-wide transition-all shadow-sm"
+              >
+                ${this.loading ? 'Signing In…' : 'Sign In'}
+              </button>
+            </form>
+
+            <div class="my-5 flex items-center gap-3">
+              <div class="h-px flex-1 bg-[#252329]/15"></div>
+              <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#252329]/50">OR</span>
+              <div class="h-px flex-1 bg-[#252329]/15"></div>
+            </div>
+
+            <button
+              type="button"
+              onclick="AuthSystem.handleGoogleAuth()"
+              class="w-full py-3 px-4 rounded-xl bg-white hover:bg-[#F6F3ED] border border-[#252329]/15 text-xs font-bold text-[#252329] flex items-center justify-center gap-2.5 transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.24 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.89 0 10.42s.37 2.97 1.01 4.25l4.01-3.14z"/>
+                <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.83l4.01 3.14c.98-2.95 3.73-5.22 6.98-5.22z"/>
+              </svg>
+              Continue with Google
+            </button>
+
+            <p class="mt-7 text-center text-xs text-[#252329]/75">
+              New to MOSAIC?
+              <button type="button" onclick="AuthSystem.showPortal('signup-step1')" class="font-bold text-[#35213D] hover:underline underline-offset-4 ml-1">
+                Create an account
+              </button>
+            </p>
+          </div>
+        `;
+      },
+
+      renderSignupStep1() {
+        const s1 = this.forms.signup1;
+        return `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#35213D]">Step 01 of 02 • Profile Details</span>
+              <span class="text-[10px] font-bold text-[#56644B]">50%</span>
+            </div>
+            <div class="w-full h-1 bg-[#252329]/10 rounded-full mb-5 overflow-hidden">
+              <div class="w-1/2 h-full bg-[#35213D]"></div>
+            </div>
+
+            <div class="mb-5">
+              <h2 class="font-serif text-3xl text-[#252329] leading-tight">Create your account.</h2>
+              <p class="text-xs text-[#252329]/70 mt-1">We personalize your MOSAIC feed based on your style preferences.</p>
+            </div>
+
+            ${this.renderBanners()}
+
+            <form onsubmit="AuthSystem.handleSignupStep1(event)" class="space-y-3.5" novalidate>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1">Full Name *</label>
+                <input
+                  type="text"
+                  value="${escapeHtml(s1.fullName)}"
+                  oninput="AuthSystem.forms.signup1.fullName = this.value"
+                  placeholder="e.g., Aarav Patel"
+                  class="ms-input w-full px-3.5 py-2.5 rounded-xl bg-white border ${this.fieldErrors.fullName ? 'border-red-700' : 'border-[#252329]/15'} text-sm"
+                />
+                ${this.fieldErrors.fullName ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.fullName)}</p>` : ''}
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1">Gender *</label>
+                  <select
+                    onchange="AuthSystem.forms.signup1.gender = this.value"
+                    class="ms-input w-full px-3 py-2.5 rounded-xl bg-white border border-[#252329]/15 text-sm"
+                  >
+                    ${['Woman', 'Man', 'Non-Binary', 'Prefer not to say'].map(g => `<option value="${g}" ${s1.gender === g ? 'selected' : ''}>${g}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1">Birthdate *</label>
+                  <input
+                    type="date"
+                    value="${escapeHtml(s1.birthdate)}"
+                    oninput="AuthSystem.forms.signup1.birthdate = this.value"
+                    class="ms-input w-full px-3 py-2.5 rounded-xl bg-white border ${this.fieldErrors.birthdate ? 'border-red-700' : 'border-[#252329]/15'} text-sm"
+                  />
+                  ${this.fieldErrors.birthdate ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.birthdate)}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1">Country *</label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(s1.country)}"
+                    oninput="AuthSystem.forms.signup1.country = this.value"
+                    placeholder="India"
+                    class="ms-input w-full px-3.5 py-2.5 rounded-xl bg-white border ${this.fieldErrors.country ? 'border-red-700' : 'border-[#252329]/15'} text-sm"
+                  />
+                  ${this.fieldErrors.country ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.country)}</p>` : ''}
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1">Phone Number *</label>
+                  <input
+                    type="tel"
+                    value="${escapeHtml(s1.phone)}"
+                    oninput="AuthSystem.forms.signup1.phone = this.value"
+                    placeholder="+91 98765 43210"
+                    class="ms-input w-full px-3.5 py-2.5 rounded-xl bg-white border ${this.fieldErrors.phone ? 'border-red-700' : 'border-[#252329]/15'} text-sm"
+                  />
+                  ${this.fieldErrors.phone ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.phone)}</p>` : ''}
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1">
+                  Email ID <span class="font-normal lowercase text-[#252329]/50">(optional)</span>
+                </label>
+                <input
+                  type="email"
+                  value="${escapeHtml(s1.email)}"
+                  oninput="AuthSystem.forms.signup1.email = this.value"
+                  placeholder="you@example.com"
+                  class="ms-input w-full px-3.5 py-2.5 rounded-xl bg-white border ${this.fieldErrors.email ? 'border-red-700' : 'border-[#252329]/15'} text-sm"
+                />
+                ${this.fieldErrors.email ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.email)}</p>` : ''}
+              </div>
+
+              <button
+                type="submit"
+                class="w-full mt-2 py-3.5 px-5 rounded-xl bg-[#35213D] hover:bg-[#25162B] text-white text-sm font-bold tracking-wide transition-all"
+              >
+                Continue to Credentials →
+              </button>
+            </form>
+
+            <p class="mt-5 text-center text-xs text-[#252329]/75">
+              Already part of MOSAIC?
+              <button type="button" onclick="AuthSystem.showPortal('login')" class="font-bold text-[#35213D] hover:underline underline-offset-4 ml-1">
+                Sign In
+              </button>
+            </p>
+          </div>
+        `;
+      },
+
+      renderSignupStep2() {
+        const s2 = this.forms.signup2;
+        const strength = this.getPasswordStrength(s2.password);
+        return `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <button type="button" onclick="AuthSystem.showPortal('signup-step1')" class="text-xs font-bold text-[#35213D] hover:underline">← Back</button>
+              <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#35213D]">Step 02 of 02 • Credentials</span>
+            </div>
+            <div class="w-full h-1 bg-[#252329]/10 rounded-full mb-5 overflow-hidden">
+              <div class="w-full h-full bg-[#35213D]"></div>
+            </div>
+
+            <div class="mb-5">
+              <h2 class="font-serif text-3xl text-[#252329] leading-tight">Set your handle &amp; key.</h2>
+              <p class="text-xs text-[#252329]/70 mt-1">So your votes, wishlist, and rewards persist across every session.</p>
+            </div>
+
+            ${this.renderBanners()}
+
+            <form onsubmit="AuthSystem.handleSignupStep2(event)" class="space-y-3.5" novalidate>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1">Username *</label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#252329]/45">@</span>
+                  <input
+                    type="text"
+                    value="${escapeHtml(s2.username)}"
+                    oninput="AuthSystem.forms.signup2.username = this.value"
+                    placeholder="yourhandle"
+                    class="ms-input w-full pl-8 pr-4 py-2.5 rounded-xl bg-white border ${this.fieldErrors.username ? 'border-red-700' : 'border-[#252329]/15'} text-sm"
+                  />
+                </div>
+                ${this.fieldErrors.username ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.username)}</p>` : ''}
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1">Password *</label>
+                <div class="relative">
+                  <input
+                    id="signup-pw"
+                    type="${this.showPassword ? 'text' : 'password'}"
+                    value="${escapeHtml(s2.password)}"
+                    oninput="AuthSystem.updatePasswordStrengthUI(this.value)"
+                    placeholder="Minimum 6 characters"
+                    class="ms-input w-full px-3.5 py-2.5 pr-14 rounded-xl bg-white border ${this.fieldErrors.password ? 'border-red-700' : 'border-[#252329]/15'} text-sm"
+                  />
+                  <button
+                    id="signup-pw-toggle"
+                    type="button"
+                    onclick="AuthSystem.togglePasswordField('signup-pw', 'signup-pw-toggle', 'showPassword')"
+                    class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#252329]/65"
+                  >${this.showPassword ? 'Hide' : 'Show'}</button>
+                </div>
+                <div id="signup-pw-strength">
+                  ${s2.password ? `
+                    <div class="mt-2 flex items-center justify-between gap-2">
+                      <div class="flex gap-1 flex-1">
+                        ${[1, 2, 3, 4].map(n => `<div class="h-1 flex-1 rounded-full ${n <= strength.score ? 'bg-[#35213D]' : 'bg-[#252329]/10'}"></div>`).join('')}
+                      </div>
+                      <span class="text-[10px] font-bold text-[#35213D]">${strength.label}</span>
+                    </div>
+                  ` : ''}
+                </div>
+                ${this.fieldErrors.password ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.password)}</p>` : ''}
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#252329]/80 mb-1">Confirm Password *</label>
+                <div class="relative">
+                  <input
+                    id="signup-confirm-pw"
+                    type="${this.showConfirmPassword ? 'text' : 'password'}"
+                    value="${escapeHtml(s2.confirmPassword)}"
+                    oninput="AuthSystem.forms.signup2.confirmPassword = this.value"
+                    placeholder="Re-enter password"
+                    class="ms-input w-full px-3.5 py-2.5 pr-14 rounded-xl bg-white border ${this.fieldErrors.confirmPassword ? 'border-red-700' : 'border-[#252329]/15'} text-sm"
+                  />
+                  <button
+                    id="signup-confirm-toggle"
+                    type="button"
+                    onclick="AuthSystem.togglePasswordField('signup-confirm-pw', 'signup-confirm-toggle', 'showConfirmPassword')"
+                    class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#252329]/65"
+                  >${this.showConfirmPassword ? 'Hide' : 'Show'}</button>
+                </div>
+                ${this.fieldErrors.confirmPassword ? `<p class="text-[11px] text-red-800 mt-1">${escapeHtml(this.fieldErrors.confirmPassword)}</p>` : ''}
+              </div>
+
+              <label class="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  ${s2.terms ? 'checked' : ''}
+                  onchange="AuthSystem.forms.signup2.terms = this.checked"
+                  class="mt-0.5 w-4 h-4 rounded accent-[#35213D]"
+                />
+                <span class="text-xs text-[#252329]/75 leading-relaxed">
+                  I accept MOSAIC’s <strong class="text-[#252329]">Terms &amp; Conditions</strong> and collective fashion community guidelines.
+                </span>
+              </label>
+              ${this.fieldErrors.terms ? `<p class="text-[11px] text-red-800">${escapeHtml(this.fieldErrors.terms)}</p>` : ''}
+
+              <button
+                type="submit"
+                ${this.loading ? 'disabled' : ''}
+                class="w-full py-3.5 px-5 rounded-xl bg-[#35213D] hover:bg-[#25162B] disabled:opacity-60 text-white text-sm font-bold tracking-wide transition-all"
+              >
+                ${this.loading ? 'Creating Account…' : 'Create Account'}
+              </button>
+            </form>
+          </div>
+        `;
+      },
+
+      renderVerify() {
+        const email = this.pendingUser ? this.pendingUser.email : 'your email';
+        return `
+          <div class="space-y-4">
+            <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#35213D]">Email Verification</span>
+            <h2 class="font-serif text-3xl text-[#252329] leading-tight">Confirm your inbox.</h2>
+            <p class="text-xs text-[#252329]/75 leading-relaxed">
+              We sent a 6-digit verification code to <strong class="text-[#252329]">${escapeHtml(email)}</strong>.
+            </p>
+
+            ${this.renderBanners()}
+
+            <form onsubmit="AuthSystem.handleVerifySubmit(event)" class="space-y-4">
+              <input
+                type="text"
+                maxlength="6"
+                value="${escapeHtml(this.forms.verify.code)}"
+                oninput="AuthSystem.forms.verify.code = this.value"
+                placeholder="000000"
+                class="ms-input w-full px-4 py-3.5 rounded-xl bg-white border border-[#252329]/15 text-center font-mono text-xl tracking-[0.4em] font-bold text-[#35213D]"
+              />
+              <div class="flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  onclick="AuthSystem.forms.verify.code = AuthSystem.verificationCode; AuthSystem.render();"
+                  class="font-bold text-[#56644B] underline underline-offset-4"
+                >Auto-Fill Demo Code (${this.verificationCode})</button>
+                <button type="button" onclick="AuthSystem.showPortal('signup-step2')" class="text-[#252329]/60 hover:text-[#252329]">Edit details</button>
+              </div>
+              <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-[#35213D] text-white text-sm font-bold">
+                Verify &amp; Finish
+              </button>
+            </form>
+          </div>
+        `;
+      },
+
+      renderSignupSuccess() {
+        const u = this.currentUser;
+        return `
+          <div class="space-y-5">
+            <div class="w-11 h-11 rounded-2xl bg-[#35213D] text-white flex items-center justify-center font-bold">✓</div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#56644B]">Account Created</span>
+              <h2 class="font-serif text-3xl text-[#252329] mt-1 leading-tight">
+                Welcome to MOSAIC, ${u ? escapeHtml(u.fullName.split(' ')[0]) : 'Member'}.
+              </h2>
+              <p class="text-xs sm:text-sm text-[#252329]/70 mt-2 leading-relaxed">
+                Your profile <strong class="text-[#35213D]">@${u ? escapeHtml(u.username) : 'member'}</strong> is stored locally. Log out and sign back in anytime with your votes, wishlist, and style profile intact.
+              </p>
+            </div>
+
+            <div class="bg-white/80 border border-[#252329]/10 rounded-2xl p-4 text-xs space-y-2 text-[#252329]/80">
+              <div class="flex justify-between"><span>Username</span><strong class="text-[#252329]">@${u ? escapeHtml(u.username) : ''}</strong></div>
+              <div class="flex justify-between"><span>Country</span><strong class="text-[#252329]">${u ? escapeHtml(u.country) : ''}</strong></div>
+              <div class="flex justify-between"><span>Feed Preference</span><strong class="text-[#35213D]">${u ? escapeHtml(u.gender) : ''}</strong></div>
+            </div>
+
+            <button
+              type="button"
+              onclick="AuthSystem.enterAppAfterSignup()"
+              class="w-full py-3.5 px-5 rounded-xl bg-[#35213D] hover:bg-[#25162B] text-white text-sm font-bold tracking-wide transition-all"
+            >
+              Enter MOSAIC →
+            </button>
+          </div>
+        `;
+      },
+
+      renderForgot() {
+        return `
+          <div class="space-y-4">
+            <button type="button" onclick="AuthSystem.showPortal('login')" class="text-xs font-bold text-[#35213D] hover:underline">← Back to Sign In</button>
+            <div>
+              <h2 class="font-serif text-3xl text-[#252329] leading-tight">Reset password.</h2>
+              <p class="text-xs text-[#252329]/70 mt-1">Enter your registered email or @username to set a new password.</p>
+            </div>
+            ${this.renderBanners()}
+            <form onsubmit="AuthSystem.handleForgotSubmit(event)" class="space-y-4">
+              <input
+                type="text"
+                value="${escapeHtml(this.forms.forgot.identifier)}"
+                oninput="AuthSystem.forms.forgot.identifier = this.value"
+                placeholder="Email or @username"
+                class="ms-input w-full px-4 py-3 rounded-xl bg-white border border-[#252329]/15 text-sm"
+              />
+              <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-[#35213D] text-white text-sm font-bold">
+                Continue to Reset
+              </button>
+            </form>
+          </div>
+        `;
+      },
+
+      renderResetConfirm() {
+        return `
+          <div class="space-y-4">
+            <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#56644B]">Account Verified</span>
+            <h2 class="font-serif text-3xl text-[#252329] leading-tight">Set new password.</h2>
+            ${this.renderBanners()}
+            <form onsubmit="AuthSystem.handleResetSubmit(event)" class="space-y-3.5">
+              <input
+                type="password"
+                value="${escapeHtml(this.forms.reset.newPassword)}"
+                oninput="AuthSystem.forms.reset.newPassword = this.value"
+                placeholder="New password (min 6 chars)"
+                class="ms-input w-full px-4 py-3 rounded-xl bg-white border border-[#252329]/15 text-sm"
+              />
+              <input
+                type="password"
+                value="${escapeHtml(this.forms.reset.confirmPassword)}"
+                oninput="AuthSystem.forms.reset.confirmPassword = this.value"
+                placeholder="Confirm new password"
+                class="ms-input w-full px-4 py-3 rounded-xl bg-white border border-[#252329]/15 text-sm"
+              />
+              <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-[#35213D] text-white text-sm font-bold">
+                Update Password &amp; Sign In
+              </button>
+            </form>
+          </div>
+        `;
+      },
+    };
+
+    // -----------------------------------------------------------------------
+    // Points & Personalization Engine (+5 Survey, +3 Vote, +1 Review)
+    // -----------------------------------------------------------------------
+    const PointsEngine = {
+      compute(state) {
+        const brandCardVoteCount = Object.keys(state.brandCardVotes || {}).length;
+        const productVoteCount = Object.keys(state.productVotes || {}).length;
+        const pairVoteCount = (state.thisOrThatVotes || []).length;
+
+        const totalVotes = brandCardVoteCount + productVoteCount + pairVoteCount;
+        const totalSurveys = Object.keys(state.surveyResponses || {}).length;
+        const totalReviews = (state.userReviews || []).length + Object.keys(state.userRatings || {}).length;
+
+        // Exact point rules:
+        // +5 points on doing a survey
+        // +3 points on completing a vote
+        // +1 point on giving a feedback/review
+        const earnedPoints = totalSurveys * 5 + totalVotes * 3 + totalReviews * 1;
+        const spentPoints = (state.redeemedDiscounts || []).reduce((sum, d) => sum + (d.cost || 0), 0);
+        const availablePoints = Math.max(0, earnedPoints - spentPoints);
+
+        return {
+          totalVotes,
+          totalSurveys,
+          totalReviews,
+          earnedPoints,
+          spentPoints,
+          availablePoints,
+        };
+      },
+    };
+
+    // -----------------------------------------------------------------------
+    // Main MOSAIC Consumer Application Controller
+    // -----------------------------------------------------------------------
+    const App = {
+      user: null,
+      state: null,
+      sessionGreetingLine: SEED_DATA.greetingLines[0],
+      ui: {
+        homeSearchQuery: '',
+        discoverCategory: 'All',
+        discoverSort: 'approval',
+        discoverShowAllGenders: false,
+        pairIdx: 0,
+        selectedReason: 'Breathable Fabric',
+        profileSubTab: 'wishlist', // 'wishlist' | 'orders' | 'rewards'
+        activeSurveyId: null,
+        surveyDraftAnswers: {},
+        reviewDraftRating: 5,
+        reviewDraftTag: 'Breathable Fabric',
+        reviewDraftComment: '',
+        checkoutSize: 'M',
+        selectedDiscountId: '',
+      },
+
+      getDefaultUserState() {
+        return {
+          consumerTab: 'home', // 'home' | 'discover' | 'vote' | 'surveys' | 'profile'
+          onboardingDone: false,
+          styleProfile: {
+            silhouette: 'Relaxed',
+            fabric: 'Linen',
+            favoriteBrands: ['Rangrez', 'Velmora'],
+            colorPalette: 'Warm Ivory & Oat',
+          },
+          homeBatchOffset: 0,
+          brandCardVotes: {}, // { [cardId]: { choice: 'A' | 'B', optionName } }
+          savedProductIds: ['prod-w1', 'prod-u1'],
+          productVotes: {}, // { [productId]: 'love' | 'pass' }
+          userRatings: {}, // { [productId]: number }
+          userReviews: [],
+          thisOrThatVotes: [], // [{ pairId, winnerId, loserId, reason }]
+          surveyResponses: {}, // { [surveyId]: { answers, completedAt } }
+          orders: [],
+          redeemedDiscounts: [],
+        };
+      },
+
+      initForUser(user) {
+        this.user = user;
+        // Pick a fresh random greeting tagline every time user logs in
+        const randIdx = Math.floor(Math.random() * SEED_DATA.greetingLines.length);
+        this.sessionGreetingLine = SEED_DATA.greetingLines[randIdx];
+
+        const key = 'mosaic_consumer_state_v2_' + user.id;
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.state = {
+              ...this.getDefaultUserState(),
+              ...parsed,
+              styleProfile: {
+                ...this.getDefaultUserState().styleProfile,
+                ...(parsed.styleProfile || {}),
+              },
+            };
+          } else {
+            this.state = this.getDefaultUserState();
+            // Adjust initial saved items for Man gender if brand new user
+            if (user.gender === 'Man') {
+              this.state.savedProductIds = ['prod-m1', 'prod-u1'];
+            }
+          }
+        } catch (e) {
+          this.state = this.getDefaultUserState();
+        }
+
+        this.saveState();
+        this.renderAll();
+
+        // Launch 4-slide style onboarding for new users
+        if (!this.state.onboardingDone) {
+          this.openOnboardingModal(0);
+        }
+      },
+
+      saveState() {
+        if (!this.user || !this.state) return;
+        try {
+          window.localStorage.setItem('mosaic_consumer_state_v2_' + this.user.id, JSON.stringify(this.state));
+        } catch (e) {
+          console.warn('User state save error:', e);
+        }
+      },
+
+      toast(msg) {
+        const box = document.getElementById('app-toast');
+        const txt = document.getElementById('app-toast-text');
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.classList.remove('opacity-0');
+        box.classList.add('opacity-100');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+          box.classList.remove('opacity-100');
+          box.classList.add('opacity-0');
+        }, 2300);
+      },
+
+      setConsumerTab(tab) {
+        this.state.consumerTab = tab;
+        this.saveState();
+        this.renderAll();
+      },
+
+      // --- Gender Filtering Helpers (Never mix Men & Womenswear) ---
+      getGenderBucket() {
+        const g = (this.user && this.user.gender) || 'Woman';
+        if (g === 'Man') return 'men';
+        if (g === 'Woman') return 'women';
+        return 'all';
+      },
+
+      getRelevantBrandVotingCards() {
+        const bucket = this.getGenderBucket();
+        if (bucket === 'all') return SEED_DATA.brandVotingCards;
+        return SEED_DATA.brandVotingCards.filter(c => c.gender === bucket);
+      },
+
+      getCurrentThreeBrandCards() {
+        const pool = this.getRelevantBrandVotingCards();
+        const total = pool.length;
+        if (!total) return [];
+        const start = (this.state.homeBatchOffset || 0) % total;
+        const batch = [];
+        for (let i = 0; i < Math.min(3, total); i++) {
+          batch.push(pool[(start + i) % total]);
+        }
+        return batch;
+      },
+
+      getRelevantProducts(ignoreGender = false) {
+        const bucket = this.getGenderBucket();
+        if (ignoreGender || bucket === 'all') return [...SEED_DATA.products];
+        return SEED_DATA.products.filter(p => p.genderTarget === bucket || p.genderTarget === 'unisex');
+      },
+
+      computeProductMatch(product) {
+        const sp = this.state.styleProfile || {};
+        let score = 74;
+        const reasons = [];
+
+        if (Array.isArray(sp.favoriteBrands) && sp.favoriteBrands.includes(product.brand)) {
+          score += 11;
+          reasons.push(product.brand);
+        }
+        if (sp.silhouette && product.silhouette.toLowerCase().includes(sp.silhouette.toLowerCase())) {
+          score += 7;
+          reasons.push(`${sp.silhouette} cut`);
+        }
+        if (sp.fabric && product.fabric.toLowerCase().includes(sp.fabric.toLowerCase())) {
+          score += 6;
+          reasons.push(sp.fabric);
+        }
+
+        const matchedPal = SEED_DATA.colorPalettes.find(cp => cp.name === sp.colorPalette);
+        if (matchedPal && matchedPal.id === product.paletteId) {
+          score += 6;
+          reasons.push(matchedPal.name);
+        }
+
+        return {
+          matchPct: Math.min(98, score),
+          matchTag: reasons[0] || `${product.brand} Pick`,
+        };
+      },
+
+      // --- Brand Voting Card Modal & Batch Cycling ---
+      openBrandCardVoteModal(cardId) {
+        const card = SEED_DATA.brandVotingCards.find(c => c.id === cardId);
+        if (!card) return;
+        const existingVote = this.state.brandCardVotes[card.id];
+
+        this.openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-aubergine">${escapeHtml(card.brand)} • ${escapeHtml(card.specialty)}</span>
+                <h2 class="font-serif text-xl text-charcoal leading-tight mt-0.5">${escapeHtml(card.title)}</h2>
+              </div>
+              <button type="button" onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-ivory text-charcoal font-bold text-xs shrink-0">✕</button>
+            </div>
+
+            <p class="text-xs text-muted">${escapeHtml(card.subtitle)}. Cast your vote to earn <strong class="text-aubergine">+3 MOSAIC points</strong>.</p>
+
+            <div class="grid grid-cols-2 gap-3">
+              ${[
+                { key: 'A', opt: card.optionA },
+                { key: 'B', opt: card.optionB },
+              ].map(({ key, opt }) => {
+                const picked = existingVote && existingVote.choice === key;
+                return `
+                  <div class="bg-white border ${picked ? 'border-aubergine ring-2 ring-aubergine/20' : 'border-aubergine-border'} rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <div class="h-44 relative overflow-hidden" style="background:${card.accentHex}">
+                        <img src="${opt.image}" alt="${escapeHtml(opt.name)}" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-charcoal/80 text-white text-[9px] font-bold">
+                          Look ${key}
+                        </span>
+                      </div>
+                      <div class="p-3">
+                        <h3 class="font-serif text-sm text-charcoal leading-snug">${escapeHtml(opt.name)}</h3>
+                        <p class="text-[10px] text-muted mt-1">${escapeHtml(opt.detail)}</p>
+                      </div>
+                    </div>
+                    <div class="p-3 pt-0">
+                      <button
+                        type="button"
+                        onclick="App.castBrandCardVote('${card.id}', '${key}', '${escapeHtml(opt.name)}')"
+                        class="w-full py-2.5 rounded-xl text-xs font-extrabold transition-colors ${
+                          picked ? 'bg-sage text-white' : 'bg-aubergine hover:bg-aubergine-deep text-white'
+                        }"
+                      >
+                        ${picked ? '✓ Voted Look ' + key : 'Vote Look ' + key + ' (+3 pts)'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `);
+      },
+
+      castBrandCardVote(cardId, choiceKey, optionName) {
+        const isFirstVoteOnCard = !this.state.brandCardVotes[cardId];
+        this.state.brandCardVotes[cardId] = {
+          choice: choiceKey,
+          optionName,
+          votedAt: new Date().toISOString(),
+        };
+
+        // Check if all 3 visible brand cards have now been voted on
+        const currentThree = this.getCurrentThreeBrandCards();
+        const allThreeVoted = currentThree.length > 0 && currentThree.every(c => Boolean(this.state.brandCardVotes[c.id]));
+
+        if (allThreeVoted) {
+          const poolLen = this.getRelevantBrandVotingCards().length;
+          this.state.homeBatchOffset = ((this.state.homeBatchOffset || 0) + 3) % poolLen;
+          this.saveState();
+          this.closeModal();
+          this.renderAll();
+          this.toast(
+            isFirstVoteOnCard
+              ? 'All 3 voted (+3 pts)! Generating 3 fresh brand cards…'
+              : 'Generating 3 fresh brand cards…'
+          );
+          return;
+        }
+
+        this.saveState();
+        this.closeModal();
+        this.renderAll();
+        this.toast(isFirstVoteOnCard ? `Voted: ${optionName} (+3 pts)` : `Updated vote to ${optionName}`);
+      },
+
+      // --- Search, Wishlist, Product Vote, Review & Order Actions ---
+      setHomeSearch(val) {
+        this.ui.homeSearchQuery = val;
+        const clearBtn = document.getElementById('home-search-clear');
+        if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+        this.renderHomeSearchResults();
+      },
+
+      clearHomeSearch() {
+        this.ui.homeSearchQuery = '';
+        const input = document.getElementById('home-top-search');
+        if (input) input.value = '';
+        const clearBtn = document.getElementById('home-search-clear');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        this.renderHomeSearchResults();
+      },
+
+      toggleSaveProduct(productId) {
+        const idx = this.state.savedProductIds.indexOf(productId);
+        if (idx === -1) {
+          this.state.savedProductIds.unshift(productId);
+          this.toast('Added to your Profile Wishlist');
+        } else {
+          this.state.savedProductIds.splice(idx, 1);
+          this.toast('Removed from Wishlist');
+        }
+        this.saveState();
+        this.renderAll();
+      },
+
+      castProductVote(productId, voteType) {
+        const prev = this.state.productVotes[productId];
+        if (prev === voteType) {
+          delete this.state.productVotes[productId];
+          this.toast('Vote cleared');
+        } else {
+          this.state.productVotes[productId] = voteType;
+          this.toast(voteType === 'love' ? 'Voted: Would Wear (+3 pts)' : 'Voted: Pass (+3 pts)');
+        }
+        this.saveState();
+        this.renderAll();
+      },
+
+      castThisOrThatVote(pairId, winnerId, loserId) {
+        this.state.thisOrThatVotes.unshift({
+          pairId,
+          winnerId,
+          loserId,
+          reason: this.ui.selectedReason,
+          timestamp: new Date().toISOString(),
+        });
+        this.ui.pairIdx += 1;
+        this.saveState();
+        this.renderAll();
+        this.toast(`Vote recorded (${this.ui.selectedReason}) • +3 pts`);
+      },
+
+      submitProductReview(event, productId) {
+        event.preventDefault();
+        const comment = (this.ui.reviewDraftComment || '').trim();
+        if (!comment) {
+          this.toast('Please write a short feedback note.');
+          return;
+        }
+        const author = this.user ? this.user.fullName : 'MOSAIC Member';
+        this.state.userRatings[productId] = this.ui.reviewDraftRating;
+        this.state.userReviews.unshift({
+          id: 'rev-' + Date.now(),
+          productId,
+          author,
+          rating: this.ui.reviewDraftRating,
+          tag: this.ui.reviewDraftTag,
+          comment,
+          date: 'Just now',
+        });
+        this.ui.reviewDraftComment = '';
+        this.saveState();
+        this.renderAll();
+        this.openProductModal(productId);
+        this.toast('Feedback submitted (+1 pt)');
+      },
+
+      openSurveyDirectly(surveyId) {
+        this.state.consumerTab = 'surveys';
+        this.ui.activeSurveyId = surveyId;
+        this.ui.surveyDraftAnswers = {};
+        this.saveState();
+        this.renderAll();
+      },
+
+      selectSurveyOption(qId, option) {
+        this.ui.surveyDraftAnswers[qId] = option;
+        this.renderMain();
+      },
+
+      submitSurvey(surveyId) {
+        const survey = SEED_DATA.surveys.find(s => s.id === surveyId);
+        if (!survey) return;
+        const answeredCount = Object.keys(this.ui.surveyDraftAnswers).length;
+        if (answeredCount < survey.questions.length) {
+          this.toast('Please answer all questions to submit.');
+          return;
+        }
+        const alreadyDone = Boolean(this.state.surveyResponses[surveyId]);
+        this.state.surveyResponses[surveyId] = {
+          answers: { ...this.ui.surveyDraftAnswers },
+          completedAt: new Date().toISOString(),
+        };
+        this.ui.activeSurveyId = null;
+        this.ui.surveyDraftAnswers = {};
+        this.saveState();
+        this.renderAll();
+        this.toast(alreadyDone ? 'Survey responses updated!' : 'Survey completed! +5 MOSAIC points earned');
+      },
+
+      redeemDiscount(tierId) {
+        const tier = SEED_DATA.discountTiers.find(t => t.id === tierId);
+        const pts = PointsEngine.compute(this.state);
+        if (!tier) return;
+        if (this.state.redeemedDiscounts.some(d => d.id === tier.id)) {
+          this.toast(`${tier.code} is already unlocked!`);
+          return;
+        }
+        if (pts.availablePoints < tier.cost) {
+          this.toast(`Need ${tier.cost - pts.availablePoints} more points to unlock ${tier.code}`);
+          return;
+        }
+        this.state.redeemedDiscounts.unshift({
+          ...tier,
+          redeemedAt: new Date().toISOString(),
+        });
+        this.saveState();
+        this.renderAll();
+        this.openRewardsModal();
+        this.toast(`Unlocked ${tier.code} (${tier.pct}% off above ${formatINR(tier.minOrder)})`);
+      },
+
+      placeOrder(productId) {
+        const p = SEED_DATA.products.find(x => x.id === productId);
+        if (!p) return;
+
+        // Check if user selected an unlocked eligible discount
+        const unlockedEligible = this.state.redeemedDiscounts.filter(d => p.price > d.minOrder);
+        const chosenDisc = unlockedEligible.find(d => d.id === this.ui.selectedDiscountId) || null;
+        const finalPrice = chosenDisc ? Math.round(p.price * (1 - chosenDisc.pct / 100)) : p.price;
+
+        this.state.orders.unshift({
+          id: 'MSC-' + Math.floor(1000 + Math.random() * 9000),
+          productId: p.id,
+          productName: p.name,
+          brand: p.brand,
+          image: p.image,
+          accentHex: p.accentHex,
+          size: this.ui.checkoutSize,
+          originalPrice: p.price,
+          pricePaid: finalPrice,
+          discountApplied: chosenDisc ? `${chosenDisc.code} (${chosenDisc.pct}% off)` : 'None',
+          deliveryAddress: (this.user && this.user.address) || 'Default Member Address',
+          status: 'Confirmed • Small-Batch Queue',
+          date: 'Today',
+        });
+
+        this.ui.selectedDiscountId = '';
+        this.saveState();
+        this.closeModal();
+        this.renderAll();
+        this.toast(`Order placed for ${p.name} (${formatINR(finalPrice)})`);
+      },
+
+      // --- Profile Personal Info & Style Preferences Editors ---
+      openEditProfileModal() {
+        const u = this.user;
+        if (!u) return;
+        this.openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-aubergine">Consumer Profile</span>
+                <h2 class="font-serif text-2xl text-charcoal mt-0.5">Edit Personal Details</h2>
+              </div>
+              <button type="button" onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-ivory text-charcoal font-bold text-xs">✕</button>
+            </div>
+
+            <form onsubmit="App.saveProfileDetails(event)" class="space-y-3">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-muted mb-1">Full Name *</label>
+                <input id="edit-prof-name" type="text" value="${escapeHtml(u.fullName)}" class="ms-input w-full px-3.5 py-2.5 rounded-xl bg-white border border-aubergine-border text-xs font-semibold" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase tracking-wider text-muted mb-1">Username *</label>
+                  <input id="edit-prof-username" type="text" value="${escapeHtml(u.username)}" class="ms-input w-full px-3.5 py-2.5 rounded-xl bg-white border border-aubergine-border text-xs font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase tracking-wider text-muted mb-1">Feed Preference</label>
+                  <select id="edit-prof-gender" class="ms-input w-full px-3 py-2.5 rounded-xl bg-white border border-aubergine-border text-xs font-semibold">
+                    ${['Woman', 'Man', 'Non-Binary', 'Prefer not to say'].map(g => `<option value="${g}" ${u.gender === g ? 'selected' : ''}>${g}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase tracking-wider text-muted mb-1">Phone Number *</label>
+                  <input id="edit-prof-phone" type="tel" value="${escapeHtml(u.phone || '')}" class="ms-input w-full px-3.5 py-2.5 rounded-xl bg-white border border-aubergine-border text-xs font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase tracking-wider text-muted mb-1">Email ID</label>
+                  <input id="edit-prof-email" type="email" value="${escapeHtml(u.email || '')}" placeholder="you@example.com" class="ms-input w-full px-3.5 py-2.5 rounded-xl bg-white border border-aubergine-border text-xs font-semibold" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-muted mb-1">Delivery Address</label>
+                <textarea id="edit-prof-address" rows="2" placeholder="House/Flat No., Street, City, Pincode" class="ms-input w-full px-3.5 py-2 rounded-xl bg-white border border-aubergine-border text-xs font-semibold">${escapeHtml(u.address || '')}</textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-aubergine hover:bg-aubergine-deep text-white text-xs font-extrabold tracking-wide">
+                Save Profile Changes
+              </button>
+            </form>
+          </div>
+        `);
+      },
+
+      saveProfileDetails(event) {
+        event.preventDefault();
+        const name = (document.getElementById('edit-prof-name').value || '').trim();
+        const username = (document.getElementById('edit-prof-username').value || '').trim().toLowerCase().replace(/^@/, '');
+        const gender = document.getElementById('edit-prof-gender').value;
+        const phone = (document.getElementById('edit-prof-phone').value || '').trim();
+        const email = (document.getElementById('edit-prof-email').value || '').trim().toLowerCase();
+        const address = (document.getElementById('edit-prof-address').value || '').trim();
+
+        if (!name || !username) {
+          this.toast('Name and username cannot be empty.');
+          return;
+        }
+
+        const accounts = loadAccounts();
+        if (accounts.some(a => a.id !== this.user.id && a.username.toLowerCase() === username)) {
+          this.toast('That @username is already taken.');
+          return;
+        }
+
+        this.user = {
+          ...this.user,
+          fullName: name,
+          username,
+          gender,
+          phone,
+          email,
+          address,
+        };
+        AuthSystem.currentUser = this.user;
+
+        const idx = accounts.findIndex(a => a.id === this.user.id);
+        if (idx !== -1) {
+          accounts[idx] = this.user;
+          saveAccounts(accounts);
+        }
+
+        this.closeModal();
+        this.renderAll();
+        this.toast('Profile details updated & saved!');
+      },
+
+      // ---------------------------------------------------------------------
+      // Renderers: Header, Bottom Nav, Main Viewports & Modals
+      // ---------------------------------------------------------------------
+      renderAll() {
+        this.renderHeader();
+        this.renderMain();
+        this.renderBottomNav();
+      },
+
+      mosaicMarkSvg(sizeClass = 'w-6 h-6') {
+        return `
+          <svg viewBox="0 0 24 24" class="${sizeClass} shrink-0" aria-hidden="true">
+            <rect x="2" y="2" width="8.8" height="8.8" rx="2" fill="#35213D"/>
+            <rect x="13.2" y="2" width="8.8" height="8.8" rx="2" fill="#A6A98B"/>
+            <rect x="2.7" y="13.9" width="7.4" height="7.4" rx="1.5" fill="none" stroke="#35213D" stroke-width="1.5"/>
+            <rect x="13.2" y="13.2" width="8.8" height="8.8" rx="2" fill="#35213D" fill-opacity="0.58"/>
+          </svg>
+        `;
+      },
+
+      renderHeader() {
+        const header = document.getElementById('app-header');
+        if (!header) return;
+        const isConsumerHome = this.state.consumerTab === 'home';
+        const pts = PointsEngine.compute(this.state);
+
+        if (isConsumerHome) {
+          header.innerHTML = `
+            <div class="w-full flex items-center gap-2.5">
+              <button type="button" onclick="App.clearHomeSearch()" aria-label="MOSAIC Home" class="shrink-0 p-1 rounded-xl hover:bg-ivory/60 transition-colors">
+                ${this.mosaicMarkSvg('w-7 h-7')}
+              </button>
+
+              <div class="relative flex-1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+                </svg>
+                <input
+                  id="home-top-search"
+                  type="search"
+                  value="${escapeHtml(this.ui.homeSearchQuery)}"
+                  oninput="App.setHomeSearch(this.value)"
+                  placeholder="Search Velmora, Rangrez, Southbond, GRWK..."
+                  class="ms-input w-full pl-9 pr-7 py-2 rounded-full bg-white border border-aubergine-border text-xs text-charcoal placeholder:text-muted/65"
+                />
+                <button
+                  id="home-search-clear"
+                  type="button"
+                  onclick="App.clearHomeSearch()"
+                  class="${this.ui.homeSearchQuery ? '' : 'hidden'} absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-muted hover:text-charcoal"
+                >✕</button>
+              </div>
+
+              <button type="button" onclick="App.openRewardsModal()" class="shrink-0 px-2.5 py-1.5 rounded-full bg-aubergine-mist border border-aubergine-border text-[11px] font-extrabold text-aubergine tabular-nums hover:bg-aubergine hover:text-white transition-colors">
+                ${pts.availablePoints} pts
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        header.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            ${this.mosaicMarkSvg('w-6 h-6')}
+            <div>
+              <div class="font-sans font-extrabold tracking-[0.24em] text-xs text-aubergine leading-none">MOSAIC</div>
+              <div class="text-[10px] font-semibold text-muted tracking-wide mt-0.5">
+                Fashion is a collective
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="App.openRewardsModal()" class="px-2.5 py-1 rounded-full bg-aubergine-mist border border-aubergine-border text-[11px] font-extrabold text-aubergine tabular-nums hover:bg-aubergine hover:text-white transition-colors">
+            ${pts.availablePoints} pts
+          </button>
+        `;
+      },
+
+      renderBottomNav() {
+        const nav = document.getElementById('app-bottom-nav');
+        if (!nav) return;
+
+        const tabs = [
+          {
+            id: 'home',
+            label: 'Home',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>',
+          },
+          {
+            id: 'discover',
+            label: 'Discover',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>',
+          },
+          {
+            id: 'vote',
+            label: 'Vote',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>',
+          },
+          {
+            id: 'surveys',
+            label: 'Surveys',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>',
+          },
+          {
+            id: 'profile',
+            label: 'Profile',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>',
+          },
+        ];
+
+        nav.innerHTML = `
+          <div class="grid grid-cols-5 gap-1">
+            ${tabs.map(t => {
+              const active = this.state.consumerTab === t.id;
+              return `
+                <button
+                  type="button"
+                  onclick="App.setConsumerTab('${t.id}')"
+                  class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors ${
+                    active ? 'bg-aubergine-mist text-aubergine' : 'text-muted hover:text-charcoal'
+                  }"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? '2.2' : '1.8'}" class="w-4 h-4 mb-0.5">
+                    ${t.icon}
+                  </svg>
+                  <span class="text-[10px] font-bold tracking-tight">${t.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      },
+
+      renderMain() {
+        const main = document.getElementById('app-main');
+        if (!main) return;
+        main.scrollTop = 0;
+
+        const tab = this.state.consumerTab;
+        if (tab === 'discover') main.innerHTML = this.renderConsumerDiscover();
+        else if (tab === 'vote') main.innerHTML = this.renderConsumerVote();
+        else if (tab === 'surveys') main.innerHTML = this.renderConsumerSurveys();
+        else if (tab === 'profile') main.innerHTML = this.renderConsumerProfile();
+        else {
+          main.innerHTML = this.renderConsumerHome();
+          this.renderHomeSearchResults();
+        }
+      },
+
+      // ---------------------------------------------------------------------
+      // Consumer Tab 01: Home (Greeting + 3 Brand Voting Cards + Matched + 3 Surveys)
+      // ---------------------------------------------------------------------
+      renderConsumerHome() {
+        const username = this.user ? this.user.username : 'member';
+        const threeBrandCards = this.getCurrentThreeBrandCards();
+        const votedInBatchCount = threeBrandCards.filter(c => Boolean(this.state.brandCardVotes[c.id])).length;
+
+        const matchedProducts = this.getRelevantProducts(false)
+          .map(p => ({ product: p, ...this.computeProductMatch(p) }))
+          .sort((a, b) => b.matchPct - a.matchPct)
+          .slice(0, 4);
+
+        return `
+          <div class="px-4 pt-4 space-y-6 ms-tile-grid">
+            <!-- Live Search Results Container -->
+            <div id="home-search-results" class="${this.ui.homeSearchQuery.trim() ? '' : 'hidden'}"></div>
+
+            <!-- Greeting (No numbered labels, no Tune Style button on top right) -->
+            <section>
+              <p class="text-xs font-extrabold text-aubergine tracking-wide">Hi @${escapeHtml(username)}</p>
+              <h1 class="font-serif text-[28px] text-charcoal leading-[1.12] mt-0.5">
+                ${escapeHtml(this.sessionGreetingLine)}
+              </h1>
+            </section>
+
+            <!-- TOP-MOST VOTING SYSTEM: 3 Partner Brand Cards (2-Image Vote Modal) -->
+            <section class="space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold text-muted">Tap a partner brand card to vote between 2 looks (+3 pts)</p>
+                <span class="px-2.5 py-0.5 rounded-full bg-aubergine-mist text-aubergine text-[10px] font-extrabold tabular-nums">
+                  ${votedInBatchCount}/3 Voted
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3">
+                ${threeBrandCards.map(card => {
+                  const voted = this.state.brandCardVotes[card.id];
+                  return `
+                    <article
+                      onclick="App.openBrandCardVoteModal('${card.id}')"
+                      class="cursor-pointer bg-white border ${voted ? 'border-sage' : 'border-aubergine-border hover:border-aubergine'} rounded-3xl overflow-hidden shadow-sm transition-all flex"
+                    >
+                      <div class="w-28 sm:w-32 shrink-0 relative overflow-hidden" style="background:${card.accentHex}">
+                        <img src="${card.coverImage}" alt="${escapeHtml(card.brand)}" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+                        <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-charcoal/80 text-white text-[9px] font-bold">
+                          2 Looks
+                        </span>
+                      </div>
+
+                      <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                          <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-aubergine">
+                              ${escapeHtml(card.brand)}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold ${
+                              voted ? 'bg-sage-soft text-sage' : 'bg-aubergine-mist text-aubergine'
+                            }">
+                              ${voted ? '✓ Voted' : '+3 pts'}
+                            </span>
+                          </div>
+                          <h2 class="font-serif text-base text-charcoal leading-snug mt-0.5">
+                            ${escapeHtml(card.title)}
+                          </h2>
+                          <p class="text-[11px] text-muted mt-0.5">${escapeHtml(card.subtitle)}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1.5 border-t border-aubergine-border/60 text-[11px] font-bold">
+                          <span class="text-muted">${escapeHtml(card.specialty)}</span>
+                          <span class="text-aubergine">${voted ? 'Change Vote →' : 'Compare & Vote →'}</span>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- SECOND SECTION: Matched Your Profile (Suggest Products to Buy from Partner Brands) -->
+            <section class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="font-serif text-[22px] text-charcoal leading-tight">Matched your profile</h2>
+                  <p class="text-[11px] text-muted mt-0.5">Curated from your preferred brands, palette &amp; silhouette</p>
+                </div>
+                <button type="button" onclick="App.setConsumerTab('discover')" class="text-[11px] font-bold text-aubergine underline underline-offset-4">
+                  Explore All
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                ${matchedProducts.map(({ product: p, matchPct, matchTag }) => {
+                  const saved = this.state.savedProductIds.includes(p.id);
+                  return `
+                    <article class="bg-white border border-aubergine-border rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm hover:border-aubergine transition-colors">
+                      <div>
+                        <div onclick="App.openProductModal('${p.id}')" class="cursor-pointer relative h-36 overflow-hidden" style="background:${p.accentHex}">
+                          <img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+                          <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-ivory/95 text-aubergine text-[9px] font-extrabold tabular-nums">
+                            ${matchPct}% Match
+                          </span>
+                          <button
+                            type="button"
+                            onclick="event.stopPropagation(); App.toggleSaveProduct('${p.id}');"
+                            aria-label="Save to wishlist"
+                            class="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center text-xs ${
+                              saved ? 'bg-aubergine text-white' : 'bg-ivory/90 text-charcoal'
+                            }"
+                          >${saved ? '♥' : '♡'}</button>
+                        </div>
+
+                        <div onclick="App.openProductModal('${p.id}')" class="cursor-pointer p-3 pb-1.5">
+                          <div class="text-[9px] font-extrabold uppercase tracking-wider text-aubergine">${escapeHtml(p.brand)}</div>
+                          <h3 class="font-serif text-sm text-charcoal leading-snug mt-0.5 line-clamp-2">${escapeHtml(p.name)}</h3>
+                          <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full bg-sage-soft text-sage text-[9px] font-bold">
+                            ${escapeHtml(matchTag)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="p-3 pt-2 flex items-center justify-between border-t border-aubergine-border/60 mt-1">
+                        <span class="text-xs font-extrabold text-charcoal tabular-nums">${formatINR(p.price)}</span>
+                        <button
+                          type="button"
+                          onclick="App.openProductModal('${p.id}')"
+                          class="px-2.5 py-1 rounded-full bg-aubergine text-white text-[10px] font-extrabold hover:bg-aubergine-deep transition-colors"
+                        >
+                          Buy / View
+                        </button>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- THIRD SECTION: 3 Survey Cards (+5 Points Each) -->
+            <section class="space-y-3 pb-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="font-serif text-[22px] text-charcoal leading-tight">Quick Brand Surveys</h2>
+                  <p class="text-[11px] text-muted mt-0.5">Tap any survey to share your opinion and earn +5 points</p>
+                </div>
+                <button type="button" onclick="App.setConsumerTab('surveys')" class="text-[11px] font-bold text-aubergine underline underline-offset-4">
+                  All Surveys
+                </button>
+              </div>
+
+              <div class="space-y-2.5">
+                ${SEED_DATA.surveys.slice(0, 3).map(s => {
+                  const completed = Boolean(this.state.surveyResponses[s.id]);
+                  return `
+                    <article
+                      onclick="App.openSurveyDirectly('${s.id}')"
+                      class="cursor-pointer p-3.5 rounded-2xl bg-white border border-aubergine-border hover:border-aubergine transition-colors flex items-center justify-between gap-3 shadow-sm"
+                    >
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                          <span class="text-[10px] font-extrabold uppercase tracking-wider text-aubergine">${escapeHtml(s.brand)}</span>
+                          <span class="text-[10px] text-muted">• ${s.duration}</span>
+                        </div>
+                        <h3 class="font-serif text-base text-charcoal leading-snug mt-0.5 truncate">${escapeHtml(s.title)}</h3>
+                        <p class="text-[11px] text-muted truncate mt-0.5">${escapeHtml(s.description)}</p>
+                      </div>
+                      <span class="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-extrabold ${
+                        completed ? 'bg-sage-soft text-sage' : 'bg-aubergine text-white'
+                      }">
+                        ${completed ? '✓ Done' : '+5 pts'}
+                      </span>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      renderHomeSearchResults() {
+        const container = document.getElementById('home-search-results');
+        if (!container) return;
+        const q = (this.ui.homeSearchQuery || '').trim().toLowerCase();
+        if (!q) {
+          container.classList.add('hidden');
+          container.innerHTML = '';
+          return;
+        }
+        container.classList.remove('hidden');
+        const matches = this.getRelevantProducts(true).filter(
+          p =>
+            p.name.toLowerCase().includes(q) ||
+            p.brand.toLowerCase().includes(q) ||
+            p.fabric.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q)
+        );
+        container.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-white border border-aubergine shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-aubergine">Search Results (${matches.length})</span>
+              <button type="button" onclick="App.clearHomeSearch()" class="text-[11px] font-bold text-muted hover:text-charcoal">Close</button>
+            </div>
+            ${matches.length
+              ? matches.map(p => `
+                  <div onclick="App.openProductModal('${p.id}')" class="cursor-pointer flex items-center justify-between gap-2.5 p-2 rounded-xl hover:bg-paper">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-bold text-aubergine">${escapeHtml(p.brand)}</div>
+                      <div class="text-xs font-bold text-charcoal truncate">${escapeHtml(p.name)}</div>
+                    </div>
+                    <span class="text-xs font-extrabold text-charcoal tabular-nums shrink-0">${formatINR(p.price)}</span>
+                  </div>
+                `).join('')
+              : `<p class="text-xs text-muted">No pieces matched “${escapeHtml(this.ui.homeSearchQuery)}”.</p>`
+            }
+          </div>
+        `;
+      },
+
+      // ---------------------------------------------------------------------
+      // Consumer Tab 02: Discover (Rich Product Variety Across All 4 Brands)
+      // ---------------------------------------------------------------------
+      renderConsumerDiscover() {
+        const categories = ['All', 'Streetwear & Layers', 'Tailoring & Dresses', 'Tops & Shirts', 'Bottoms', 'Accessories', 'Kidswear'];
+        let items = this.getRelevantProducts(this.ui.discoverShowAllGenders);
+
+        if (this.ui.discoverCategory !== 'All') {
+          items = items.filter(p => p.category === this.ui.discoverCategory);
+        }
+
+        items.sort((a, b) => {
+          if (this.ui.discoverSort === 'price-asc') return a.price - b.price;
+          if (this.ui.discoverSort === 'price-desc') return b.price - a.price;
+          const appA = a.loveVotes / (a.loveVotes + a.passVotes);
+          const appB = b.loveVotes / (b.loveVotes + b.passVotes);
+          return appB - appA;
+        });
+
+        const genderLabel = this.getGenderBucket() === 'men' ? 'Menswear + Unisex' : this.getGenderBucket() === 'women' ? 'Womenswear + Unisex' : 'All Curations';
+
+        return `
+          <div class="px-4 pt-4 space-y-4">
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-aubergine">${genderLabel}</span>
+                <h1 class="font-serif text-2xl text-charcoal mt-0.5">Discover Collections</h1>
+              </div>
+              <select
+                onchange="App.ui.discoverSort = this.value; App.renderMain();"
+                class="px-2.5 py-1.5 rounded-xl bg-white border border-aubergine-border text-[11px] font-bold text-charcoal"
+              >
+                <option value="approval" ${this.ui.discoverSort === 'approval' ? 'selected' : ''}>Top Approved</option>
+                <option value="price-asc" ${this.ui.discoverSort === 'price-asc' ? 'selected' : ''}>Price: Low–High</option>
+                <option value="price-desc" ${this.ui.discoverSort === 'price-desc' ? 'selected' : ''}>Price: High–Low</option>
+              </select>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              ${categories.map(cat => `
+                <button
+                  type="button"
+                  onclick="App.ui.discoverCategory = '${cat}'; App.renderMain();"
+                  class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${
+                    this.ui.discoverCategory === cat
+                      ? 'bg-aubergine text-white'
+                      : 'bg-white border border-aubergine-border text-charcoal hover:border-aubergine'
+                  }"
+                >${cat}</button>
+              `).join('')}
+            </div>
+
+            <!-- 2-Column Garment Grid -->
+            <div class="grid grid-cols-2 gap-3 pb-3">
+              ${items.map(p => {
+                const myVote = this.state.productVotes[p.id];
+                const saved = this.state.savedProductIds.includes(p.id);
+                const totalV = p.loveVotes + p.passVotes + (myVote ? 1 : 0);
+                const loveV = p.loveVotes + (myVote === 'love' ? 1 : 0);
+                const approval = Math.round((loveV / totalV) * 100);
+
+                return `
+                  <article class="bg-white border border-aubergine-border rounded-2xl overflow-hidden flex flex-col shadow-sm">
+                    <div onclick="App.openProductModal('${p.id}')" class="cursor-pointer relative h-40 overflow-hidden" style="background:${p.accentHex}">
+                      <img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+                      <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-ivory/95 text-aubergine text-[9px] font-extrabold tabular-nums">
+                        ${approval}% Love
+                      </span>
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); App.toggleSaveProduct('${p.id}');"
+                        class="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center text-xs ${
+                          saved ? 'bg-aubergine text-white' : 'bg-ivory/90 text-charcoal'
+                        }"
+                      >${saved ? '♥' : '♡'}</button>
+                    </div>
+
+                    <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                      <div onclick="App.openProductModal('${p.id}')" class="cursor-pointer">
+                        <div class="text-[9px] font-extrabold uppercase tracking-wider text-aubergine">${escapeHtml(p.brand)}</div>
+                        <h3 class="font-serif text-sm text-charcoal leading-snug mt-0.5 line-clamp-2">${escapeHtml(p.name)}</h3>
+                        <div class="text-[10px] text-muted mt-1">${escapeHtml(p.fabric)}</div>
+                      </div>
+
+                      <div class="space-y-1.5 pt-1.5 border-t border-aubergine-border/60">
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-extrabold text-charcoal tabular-nums">${formatINR(p.price)}</span>
+                          <span class="text-[10px] text-muted tabular-nums">${totalV} votes</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1">
+                          <button
+                            type="button"
+                            onclick="App.castProductVote('${p.id}', 'love')"
+                            class="py-1.5 rounded-lg text-[10px] font-extrabold transition-colors ${
+                              myVote === 'love' ? 'bg-aubergine text-white' : 'bg-aubergine-mist text-aubergine hover:bg-aubergine hover:text-white'
+                            }"
+                          >♥ Love</button>
+                          <button
+                            type="button"
+                            onclick="App.castProductVote('${p.id}', 'pass')"
+                            class="py-1.5 rounded-lg text-[10px] font-bold transition-colors ${
+                              myVote === 'pass' ? 'bg-charcoal text-white' : 'bg-paper text-muted hover:text-charcoal'
+                            }"
+                          >✕ Pass</button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // ---------------------------------------------------------------------
+      // Consumer Tab 03: Intelligent Gender-Relevant This-or-That Vote Page
+      // ---------------------------------------------------------------------
+      buildIntelligentPairs() {
+        const relevant = this.getRelevantProducts(false);
+        // Group by category or vibe so comparisons are always intelligent & relevant (never mixing men/women)
+        const byCat = {};
+        relevant.forEach(p => {
+          if (!byCat[p.category]) byCat[p.category] = [];
+          byCat[p.category].push(p);
+        });
+
+        const pairs = [];
+        Object.entries(byCat).forEach(([cat, list]) => {
+          for (let i = 0; i < list.length - 1; i++) {
+            pairs.push({
+              id: `smart-pair-${list[i].id}-${list[i + 1].id}`,
+              prompt: `Which ${cat.toLowerCase()} piece should ${list[i].brand === list[i + 1].brand ? list[i].brand : list[i].brand + ' or ' + list[i + 1].brand} drop first?`,
+              left: list[i],
+              right: list[i + 1],
+            });
+          }
+        });
+
+        // Also pair across complementary apparel categories within the same gender
+        const apparel = relevant.filter(p => p.category !== 'Kidswear' && p.category !== 'Accessories');
+        for (let i = 0; i < apparel.length - 1; i += 2) {
+          pairs.push({
+            id: `cross-pair-${apparel[i].id}-${apparel[i + 1].id}`,
+            prompt: `Between these two silhouettes, which belongs in your wardrobe?`,
+            left: apparel[i],
+            right: apparel[i + 1],
+          });
+        }
+
+        return pairs.length ? pairs : [{ id: 'fallback', prompt: 'Pick your favorite piece', left: relevant[0], right: relevant[1] }];
+      },
+
+      renderConsumerVote() {
+        const smartPairs = this.buildIntelligentPairs();
+        const pair = smartPairs[this.ui.pairIdx % smartPairs.length];
+        const left = pair.left;
+        const right = pair.right;
+        const reasons = ['Breathable Fabric', 'Better Silhouette', 'Worth the Price', 'Everyday Versatile'];
+
+        return `
+          <div class="px-4 pt-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-aubergine">Smart Comparison • +3 pts</span>
+                <h1 class="font-serif text-2xl text-charcoal mt-0.5">This or That?</h1>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-sage-soft text-sage text-[10px] font-extrabold tabular-nums">
+                ${this.state.thisOrThatVotes.length} Votes Cast
+              </span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white border border-aubergine-border">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-muted">Curated Matchup ${(this.ui.pairIdx % smartPairs.length) + 1} of ${smartPairs.length}</div>
+              <p class="font-serif text-lg text-charcoal mt-0.5">${escapeHtml(pair.prompt)}</p>
+            </div>
+
+            <!-- Reason Selector Chips -->
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-muted mb-1.5">1. Tag what drives your choice:</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${reasons.map(r => `
+                  <button
+                    type="button"
+                    onclick="App.ui.selectedReason = '${r}'; App.renderMain();"
+                    class="px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${
+                      this.ui.selectedReason === r
+                        ? 'bg-aubergine text-white'
+                        : 'bg-white border border-aubergine-border text-charcoal'
+                    }"
+                  >${r}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Side-by-Side Comparison Cards -->
+            <div class="text-[10px] font-bold uppercase tracking-wider text-muted">2. Tap the piece you prefer (+3 points):</div>
+            <div class="grid grid-cols-2 gap-3">
+              ${[left, right].map((item, idx) => `
+                <div class="bg-white border border-aubergine-border rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm">
+                  <div>
+                    <div onclick="App.openProductModal('${item.id}')" class="cursor-pointer h-44 relative overflow-hidden" style="background:${item.accentHex}">
+                      <img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+                      <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-charcoal/80 text-white text-[9px] font-bold">
+                        Option ${idx === 0 ? 'A' : 'B'}
+                      </span>
+                    </div>
+                    <div class="p-3">
+                      <div class="text-[9px] font-extrabold uppercase tracking-wider text-aubergine">${escapeHtml(item.brand)}</div>
+                      <h3 class="font-serif text-sm text-charcoal leading-snug mt-0.5">${escapeHtml(item.name)}</h3>
+                      <p class="text-[10px] text-muted mt-1">${escapeHtml(item.fabric)}</p>
+                      <div class="text-xs font-extrabold text-charcoal tabular-nums mt-1.5">${formatINR(item.price)}</div>
+                    </div>
+                  </div>
+                  <div class="p-3 pt-0">
+                    <button
+                      type="button"
+                      onclick="App.castThisOrThatVote('${pair.id}', '${item.id}', '${idx === 0 ? right.id : left.id}')"
+                      class="w-full py-2.5 rounded-xl bg-aubergine hover:bg-aubergine-deep text-white text-xs font-extrabold transition-colors"
+                    >
+                      Pick Option ${idx === 0 ? 'A' : 'B'} (+3 pts)
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="text-center pt-1">
+              <button
+                type="button"
+                onclick="App.ui.pairIdx += 1; App.renderMain();"
+                class="text-xs font-bold text-muted hover:text-aubergine underline underline-offset-4"
+              >Skip to next pair →</button>
+            </div>
+          </div>
+        `;
+      },
+
+      // ---------------------------------------------------------------------
+      // Consumer Tab 04: Surveys (+5 Points Per Completed Survey)
+      // ---------------------------------------------------------------------
+      renderConsumerSurveys() {
+        if (this.ui.activeSurveyId) {
+          const survey = SEED_DATA.surveys.find(s => s.id === this.ui.activeSurveyId);
+          if (survey) {
+            return `
+              <div class="px-4 pt-4 space-y-4 pb-4">
+                <button type="button" onclick="App.ui.activeSurveyId = null; App.renderMain();" class="text-xs font-bold text-aubergine">← Back to Surveys</button>
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-sage">${escapeHtml(survey.brand)} • +5 points</span>
+                  <h2 class="font-serif text-2xl text-charcoal mt-0.5">${escapeHtml(survey.title)}</h2>
+                  <p class="text-xs text-muted mt-1">${escapeHtml(survey.description)}</p>
+                </div>
+
+                <div class="space-y-4">
+                  ${survey.questions.map((q, idx) => `
+                    <div class="p-4 rounded-2xl bg-white border border-aubergine-border space-y-2.5">
+                      <div class="text-xs font-extrabold text-charcoal">${idx + 1}. ${escapeHtml(q.question)}</div>
+                      <div class="space-y-1.5">
+                        ${q.options.map(opt => {
+                          const selected = this.ui.surveyDraftAnswers[q.id] === opt;
+                          return `
+                            <button
+                              type="button"
+                              onclick="App.selectSurveyOption('${q.id}', '${escapeHtml(opt)}')"
+                              class="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
+                                selected
+                                  ? 'bg-aubergine text-white border-aubergine'
+                                  : 'bg-paper/60 text-charcoal border-aubergine-border hover:border-aubergine'
+                              }"
+                            >${escapeHtml(opt)}</button>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <button
+                  type="button"
+                  onclick="App.submitSurvey('${survey.id}')"
+                  class="w-full py-3.5 rounded-xl bg-aubergine text-white text-xs font-extrabold tracking-wide shadow-sm"
+                >
+                  Submit Survey &amp; Earn +5 pts
+                </button>
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <div class="px-4 pt-4 space-y-4">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-aubergine">Collective Research • +5 pts</span>
+              <h1 class="font-serif text-2xl text-charcoal mt-0.5">Active Brand Surveys</h1>
+              <p class="text-xs text-muted mt-1">Complete quick brand polls to earn +5 points each and unlock member discounts.</p>
+            </div>
+
+            <div class="space-y-3">
+              ${SEED_DATA.surveys.map(s => {
+                const completed = Boolean(this.state.surveyResponses[s.id]);
+                return `
+                  <article class="p-4 rounded-3xl bg-white border border-aubergine-border space-y-3 shadow-sm">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-extrabold uppercase tracking-wider text-aubergine">${escapeHtml(s.brand)} • ${s.duration}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        completed ? 'bg-sage-soft text-sage' : 'bg-aubergine-mist text-aubergine'
+                      }">
+                        ${completed ? '✓ Completed (+5 pts)' : '+5 pts'}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 class="font-serif text-lg text-charcoal leading-snug">${escapeHtml(s.title)}</h3>
+                      <p class="text-xs text-muted mt-1 leading-relaxed">${escapeHtml(s.description)}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-aubergine-border/60">
+                      <span class="text-[10px] font-bold text-sage">${escapeHtml(s.tag)}</span>
+                      <button
+                        type="button"
+                        onclick="App.openSurveyDirectly('${s.id}')"
+                        class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${
+                          completed ? 'bg-paper text-charcoal border border-aubergine-border' : 'bg-aubergine text-white'
+                        }"
+                      >${completed ? 'View / Retake' : 'Start Survey →'}</button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // ---------------------------------------------------------------------
+      // Consumer Tab 05: Profile (Editable User Info, Style Preferences, Wishlist, Orders & Rewards)
+      // ---------------------------------------------------------------------
+      renderConsumerProfile() {
+        const u = this.user || {
+          fullName: 'Ananya Sharma',
+          username: 'ananya',
+          country: 'India',
+          gender: 'Woman',
+          phone: '+91 98765 43210',
+          email: 'ananya@mosaic.in',
+          address: '',
+        };
+        const initial = (u.fullName || 'M').trim().charAt(0).toUpperCase();
+        const pts = PointsEngine.compute(this.state);
+        const sp = this.state.styleProfile || {};
+        const wishlistProducts = SEED_DATA.products.filter(p => this.state.savedProductIds.includes(p.id));
+
+        return `
+          <div class="px-4 pt-4 space-y-4 pb-5">
+            <!-- Clickable User Identity Card (Opens Editable User Details) -->
+            <div class="p-4 rounded-3xl bg-white border border-aubergine-border space-y-3.5 shadow-sm">
+              <div class="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onclick="App.openEditProfileModal()"
+                  class="flex items-center gap-3 text-left group min-w-0"
+                  title="Tap to edit your name, phone, email, or delivery address"
+                >
+                  <div class="w-12 h-12 rounded-2xl bg-aubergine text-white font-serif text-2xl flex items-center justify-center shrink-0 group-hover:bg-aubergine-light transition-colors">
+                    ${initial}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h2 class="font-serif text-xl text-charcoal leading-tight truncate group-hover:text-aubergine">${escapeHtml(u.fullName)}</h2>
+                      <span class="text-[10px] font-bold text-aubergine underline shrink-0">Edit</span>
+                    </div>
+                    <div class="text-xs text-muted truncate">@${escapeHtml(u.username)} • ${escapeHtml(u.gender)} • ${escapeHtml(u.country || 'India')}</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="AuthSystem.logout()"
+                  class="shrink-0 px-3 py-1.5 rounded-xl border border-red-800/25 bg-red-950/5 text-[11px] font-bold text-red-900 hover:bg-red-900 hover:text-white transition-colors"
+                >
+                  Log Out
+                </button>
+              </div>
+
+              <!-- Contact & Address Summary Strip -->
+              <div onclick="App.openEditProfileModal()" class="cursor-pointer p-3 rounded-2xl bg-paper/75 border border-aubergine-border/70 text-[11px] space-y-1 text-charcoal/80 hover:border-aubergine transition-colors">
+                <div class="flex justify-between gap-2">
+                  <span class="text-muted">Phone &amp; Email</span>
+                  <strong class="text-charcoal truncate">${escapeHtml(u.phone || 'Not set')}${u.email ? ' • ' + escapeHtml(u.email) : ''}</strong>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-muted shrink-0">Delivery Address</span>
+                  <strong class="text-charcoal truncate">${escapeHtml(u.address || 'Tap to add delivery address')}</strong>
+                </div>
+              </div>
+
+              <!-- Saved 4-Slide Onboarding Style Preferences (Editable Anytime) -->
+              <div class="p-3.5 rounded-2xl bg-aubergine-mist/70 border border-aubergine-border space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-aubergine">Your Style Preferences</span>
+                  <button type="button" onclick="App.openOnboardingModal(0)" class="text-[11px] font-bold text-aubergine underline underline-offset-4">
+                    Edit All 4 →
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <div class="bg-white/90 px-2.5 py-1.5 rounded-xl">
+                    <span class="text-[9px] font-bold uppercase text-muted block">Silhouette</span>
+                    <strong class="text-charcoal">${escapeHtml(sp.silhouette || 'Relaxed')}</strong>
+                  </div>
+                  <div class="bg-white/90 px-2.5 py-1.5 rounded-xl">
+                    <span class="text-[9px] font-bold uppercase text-muted block">Textile</span>
+                    <strong class="text-charcoal">${escapeHtml(sp.fabric || 'Linen')}</strong>
+                  </div>
+                  <div class="bg-white/90 px-2.5 py-1.5 rounded-xl">
+                    <span class="text-[9px] font-bold uppercase text-muted block">Color Palette</span>
+                    <strong class="text-charcoal truncate block">${escapeHtml(sp.colorPalette || 'Warm Ivory & Oat')}</strong>
+                  </div>
+                  <div class="bg-white/90 px-2.5 py-1.5 rounded-xl">
+                    <span class="text-[9px] font-bold uppercase text-muted block">Partner Labels</span>
+                    <strong class="text-charcoal truncate block">${escapeHtml((sp.favoriteBrands || []).join(', ') || 'All')}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile Sub-Tabs: Wishlist | Orders | Points & Discounts -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-ivory border border-aubergine-border">
+              <button
+                type="button"
+                onclick="App.ui.profileSubTab = 'wishlist'; App.renderMain();"
+                class="py-2 rounded-xl text-[11px] font-extrabold transition-colors ${
+                  this.ui.profileSubTab === 'wishlist' ? 'bg-aubergine text-white' : 'text-charcoal'
+                }"
+              >Wishlist (${wishlistProducts.length})</button>
+              <button
+                type="button"
+                onclick="App.ui.profileSubTab = 'orders'; App.renderMain();"
+                class="py-2 rounded-xl text-[11px] font-extrabold transition-colors ${
+                  this.ui.profileSubTab === 'orders' ? 'bg-aubergine text-white' : 'text-charcoal'
+                }"
+              >Orders (${this.state.orders.length})</button>
+              <button
+                type="button"
+                onclick="App.ui.profileSubTab = 'rewards'; App.renderMain();"
+                class="py-2 rounded-xl text-[11px] font-extrabold transition-colors ${
+                  this.ui.profileSubTab === 'rewards' ? 'bg-aubergine text-white' : 'text-charcoal'
+                }"
+              >Points (${pts.availablePoints})</button>
+            </div>
+
+            ${this.renderProfileSubTabContent(wishlistProducts, pts)}
+          </div>
+        `;
+      },
+
+      renderProfileSubTabContent(wishlistProducts, pts) {
+        if (this.ui.profileSubTab === 'wishlist') {
+          return `
+            <div class="space-y-2.5">
+              ${wishlistProducts.length
+                ? wishlistProducts.map(p => `
+                    <div class="p-3 rounded-2xl bg-white border border-aubergine-border flex items-center justify-between gap-3 shadow-sm">
+                      <div onclick="App.openProductModal('${p.id}')" class="cursor-pointer flex items-center gap-3 min-w-0">
+                        <img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-14 h-14 rounded-xl object-cover shrink-0" style="background:${p.accentHex}" />
+                        <div class="min-w-0">
+                          <div class="text-[10px] font-extrabold uppercase tracking-wider text-aubergine">${escapeHtml(p.brand)}</div>
+                          <div class="text-xs font-bold text-charcoal truncate">${escapeHtml(p.name)}</div>
+                          <div class="text-xs font-extrabold text-charcoal tabular-nums mt-0.5">${formatINR(p.price)}</div>
+                        </div>
+                      </div>
+                      <div class="flex flex-col gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onclick="App.openProductModal('${p.id}')"
+                          class="px-3 py-1.5 rounded-xl bg-aubergine text-white text-[10px] font-extrabold"
+                        >Order Now</button>
+                        <button
+                          type="button"
+                          onclick="App.toggleSaveProduct('${p.id}')"
+                          class="px-3 py-1 rounded-xl bg-paper text-[10px] font-bold text-muted hover:text-charcoal"
+                        >Remove</button>
+                      </div>
+                    </div>
+                  `).join('')
+                : `<div class="p-6 rounded-2xl bg-white border border-aubergine-border text-center space-y-2">
+                    <p class="text-xs text-muted">Your wishlist is empty. Tap ♡ on any piece to save it here.</p>
+                    <button type="button" onclick="App.setConsumerTab('discover')" class="px-4 py-2 rounded-xl bg-aubergine text-white text-xs font-bold">Browse Pieces</button>
+                  </div>`
+              }
+            </div>
+          `;
+        }
+
+        if (this.ui.profileSubTab === 'orders') {
+          return `
+            <div class="space-y-2.5">
+              ${this.state.orders.length
+                ? this.state.orders.map(o => `
+                    <div class="p-3.5 rounded-2xl bg-white border border-aubergine-border space-y-2 shadow-sm">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-sage">${escapeHtml(o.status)}</span>
+                        <span class="text-[10px] font-bold text-muted">${escapeHtml(o.id)} • ${escapeHtml(o.date)}</span>
+                      </div>
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="text-xs font-extrabold text-charcoal truncate">${escapeHtml(o.productName)}</div>
+                          <div class="text-[11px] text-muted">${escapeHtml(o.brand)} • Size ${escapeHtml(o.size)}</div>
+                        </div>
+                        <strong class="text-sm font-extrabold text-aubergine tabular-nums shrink-0">${formatINR(o.pricePaid)}</strong>
+                      </div>
+                      ${o.discountApplied !== 'None' ? `<div class="text-[10px] font-bold text-sage">Discount applied: ${escapeHtml(o.discountApplied)}</div>` : ''}
+                      <div class="text-[10px] text-muted pt-1 border-t border-aubergine-border/60 truncate">
+                        Ship to: ${escapeHtml(o.deliveryAddress)}
+                      </div>
+                    </div>
+                  `).join('')
+                : `<div class="p-6 rounded-2xl bg-white border border-aubergine-border text-center space-y-2">
+                    <p class="text-xs text-muted">No orders yet. Reserve a piece from Home, Discover, or your Wishlist.</p>
+                    <button type="button" onclick="App.setConsumerTab('discover')" class="px-4 py-2 rounded-xl bg-aubergine text-white text-xs font-bold">Shop Drops</button>
+                  </div>`
+              }
+            </div>
+          `;
+        }
+
+        // Points & Tiered Discounts Sub-Tab
+        return `
+          <div class="space-y-3">
+            <div class="p-4 rounded-2xl bg-white border border-aubergine-border space-y-2 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-charcoal">Available MOSAIC Points</span>
+                <strong class="text-base font-extrabold text-aubergine tabular-nums">${pts.availablePoints} pts</strong>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                <div class="p-2 rounded-xl bg-paper">
+                  <div class="font-extrabold text-charcoal tabular-nums">${pts.totalSurveys} × 5</div>
+                  <div class="text-[10px] text-muted">Surveys</div>
+                </div>
+                <div class="p-2 rounded-xl bg-paper">
+                  <div class="font-extrabold text-charcoal tabular-nums">${pts.totalVotes} × 3</div>
+                  <div class="text-[10px] text-muted">Votes</div>
+                </div>
+                <div class="p-2 rounded-xl bg-paper">
+                  <div class="font-extrabold text-charcoal tabular-nums">${pts.totalReviews} × 1</div>
+                  <div class="text-[10px] text-muted">Reviews</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Member Discount Tiers</div>
+              ${SEED_DATA.discountTiers.map(t => {
+                const unlocked = this.state.redeemedDiscounts.some(d => d.id === t.id);
+                const canUnlock = pts.availablePoints >= t.cost;
+                return `
+                  <div class="p-3 rounded-2xl bg-white border border-aubergine-border flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-extrabold text-charcoal">${escapeHtml(t.label)}</div>
+                      <div class="text-[10px] text-muted">Requires <strong>${t.cost} pts</strong> • Code: <strong>${t.code}</strong></div>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="App.redeemDiscount('${t.id}')"
+                      class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${
+                        unlocked
+                          ? 'bg-sage-soft text-sage'
+                          : canUnlock
+                          ? 'bg-aubergine text-white'
+                          : 'bg-paper text-muted border border-aubergine-border'
+                      }"
+                    >${unlocked ? 'Unlocked ✓' : canUnlock ? 'Unlock' : `${t.cost} pts`}</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // ---------------------------------------------------------------------
+      // Modals: Product Detail & Order, Rewards, 4-Slide Style Onboarding
+      // ---------------------------------------------------------------------
+      openModal(html) {
+        const backdrop = document.getElementById('app-modal-backdrop');
+        const panel = document.getElementById('app-modal-panel');
+        if (!backdrop || !panel) return;
+        panel.innerHTML = html;
+        backdrop.classList.remove('hidden');
+      },
+
+      closeModal() {
+        const backdrop = document.getElementById('app-modal-backdrop');
+        if (backdrop) backdrop.classList.add('hidden');
+      },
+
+      openProductModal(productId) {
+        const p = SEED_DATA.products.find(x => x.id === productId);
+        if (!p) return;
+        const myVote = this.state.productVotes[p.id];
+        const saved = this.state.savedProductIds.includes(p.id);
+        const totalV = p.loveVotes + p.passVotes + (myVote ? 1 : 0);
+        const loveV = p.loveVotes + (myVote === 'love' ? 1 : 0);
+        const approval = Math.round((loveV / totalV) * 100);
+        const reviews = [
+          ...this.state.userReviews.filter(r => r.productId === p.id),
+          ...SEED_DATA.initialReviews.filter(r => r.productId === p.id),
+        ];
+
+        // Eligible unlocked discounts for this product's price
+        const eligibleDiscounts = this.state.redeemedDiscounts.filter(d => p.price > d.minOrder);
+        const activeDisc = eligibleDiscounts.find(d => d.id === this.ui.selectedDiscountId) || null;
+        const payablePrice = activeDisc ? Math.round(p.price * (1 - activeDisc.pct / 100)) : p.price;
+
+        this.openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-aubergine">${escapeHtml(p.brand)}</span>
+              <button type="button" onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-ivory text-charcoal font-bold text-xs">✕</button>
+            </div>
+
+            <div class="h-48 rounded-2xl relative overflow-hidden" style="background:${p.accentHex}">
+              <img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+              <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-ivory/95 text-aubergine text-xs font-extrabold tabular-nums">
+                ${approval}% Community Approval (${totalV} votes)
+              </span>
+            </div>
+
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-serif text-2xl text-charcoal leading-tight">${escapeHtml(p.name)}</h2>
+                <span class="text-base font-extrabold text-aubergine tabular-nums shrink-0">${formatINR(p.price)}</span>
+              </div>
+              <p class="text-xs text-muted mt-1.5 leading-relaxed">${escapeHtml(p.description)}</p>
+              <div class="flex flex-wrap gap-1.5 mt-2.5">
+                <span class="px-2.5 py-1 rounded-full bg-ivory text-charcoal text-[10px] font-bold">${escapeHtml(p.fabric)}</span>
+                <span class="px-2.5 py-1 rounded-full bg-ivory text-charcoal text-[10px] font-bold">${escapeHtml(p.silhouette)}</span>
+                ${p.tags.map(t => `<span class="px-2.5 py-1 rounded-full bg-sage-soft text-sage text-[10px] font-bold">${escapeHtml(t)}</span>`).join('')}
+              </div>
+            </div>
+
+            <!-- Vote (+3 pts) & Wishlist Controls -->
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onclick="App.castProductVote('${p.id}', 'love'); App.openProductModal('${p.id}');"
+                class="py-2.5 rounded-xl text-xs font-extrabold ${myVote === 'love' ? 'bg-aubergine text-white' : 'bg-aubergine-mist text-aubergine'}"
+              >♥ Would Wear</button>
+              <button
+                type="button"
+                onclick="App.castProductVote('${p.id}', 'pass'); App.openProductModal('${p.id}');"
+                class="py-2.5 rounded-xl text-xs font-bold ${myVote === 'pass' ? 'bg-charcoal text-white' : 'bg-white border border-aubergine-border text-charcoal'}"
+              >✕ Pass</button>
+              <button
+                type="button"
+                onclick="App.toggleSaveProduct('${p.id}'); App.openProductModal('${p.id}');"
+                class="py-2.5 rounded-xl text-xs font-bold bg-white border border-aubergine-border text-charcoal"
+              >${saved ? '♥ Wishlisted' : '♡ Wishlist'}</button>
+            </div>
+
+            <!-- Order Section with Tiered Member Discount Support -->
+            <div class="p-3.5 rounded-2xl bg-white border border-aubergine-border space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sage">Order Made-to-Demand</span>
+                <div class="flex gap-1">
+                  ${['XS', 'S', 'M', 'L', 'XL'].map(sz => `
+                    <button
+                      type="button"
+                      onclick="App.ui.checkoutSize = '${sz}'; App.openProductModal('${p.id}');"
+                      class="w-7 h-7 rounded-lg text-[10px] font-bold ${
+                        this.ui.checkoutSize === sz ? 'bg-aubergine text-white' : 'bg-paper text-charcoal'
+                      }"
+                    >${sz}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              ${eligibleDiscounts.length
+                ? `
+                  <div>
+                    <label class="block text-[10px] font-bold text-muted mb-1">Apply Unlocked Member Discount:</label>
+                    <select
+                      onchange="App.ui.selectedDiscountId = this.value; App.openProductModal('${p.id}');"
+                      class="w-full px-3 py-2 rounded-xl bg-paper border border-aubergine-border text-xs font-bold text-aubergine"
+                    >
+                      <option value="">No discount (${formatINR(p.price)})</option>
+                      ${eligibleDiscounts.map(d => `
+                        <option value="${d.id}" ${this.ui.selectedDiscountId === d.id ? 'selected' : ''}>
+                          ${d.code} — ${d.pct}% Off (${formatINR(Math.round(p.price * (1 - d.pct / 100)))})
+                        </option>
+                      `).join('')}
+                    </select>
+                  </div>
+                `
+                : `<div class="text-[10px] text-muted">Unlock member discounts in Points &amp; Rewards (starting at 100 pts for 5% off above ₹500).</div>`
+              }
+
+              <button
+                type="button"
+                onclick="App.placeOrder('${p.id}')"
+                class="w-full py-2.5 rounded-xl bg-charcoal hover:bg-aubergine text-white text-xs font-extrabold transition-colors"
+              >
+                Place Order • ${formatINR(payablePrice)}
+              </button>
+            </div>
+
+            <!-- Write a Feedback / Review Form (+1 pt) -->
+            <form onsubmit="App.submitProductReview(event, '${p.id}')" class="p-3.5 rounded-2xl bg-white border border-aubergine-border space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-charcoal">Leave Feedback / Review</span>
+                <span class="text-[10px] font-extrabold text-aubergine">+1 pt</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex gap-1">
+                  ${[1, 2, 3, 4, 5].map(star => `
+                    <button
+                      type="button"
+                      onclick="App.ui.reviewDraftRating = ${star}; App.openProductModal('${p.id}');"
+                      class="text-base ${star <= this.ui.reviewDraftRating ? 'text-aubergine' : 'text-muted/35'}"
+                    >★</button>
+                  `).join('')}
+                </div>
+                <select
+                  onchange="App.ui.reviewDraftTag = this.value"
+                  class="px-2.5 py-1 rounded-lg bg-paper border border-aubergine-border text-[11px] font-bold"
+                >
+                  ${['Breathable Fabric', 'Ideal Price Band', 'Flattering Fit', 'Needs Fit Adjustment', 'Great Craftsmanship'].map(tag => `
+                    <option value="${tag}" ${this.ui.reviewDraftTag === tag ? 'selected' : ''}>${tag}</option>
+                  `).join('')}
+                </select>
+              </div>
+              <textarea
+                rows="2"
+                oninput="App.ui.reviewDraftComment = this.value"
+                placeholder="Share your thoughts on fit, fabric, or styling..."
+                class="ms-input w-full px-3 py-2 rounded-xl bg-paper/60 border border-aubergine-border text-xs"
+              >${escapeHtml(this.ui.reviewDraftComment)}</textarea>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-aubergine text-white text-xs font-extrabold">
+                Submit Feedback (+1 pt)
+              </button>
+            </form>
+
+            <!-- Community Reviews -->
+            ${reviews.length
+              ? `
+                <div class="space-y-2">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Community Feedback (${reviews.length})</div>
+                  ${reviews.map(r => `
+                    <div class="p-3 rounded-xl bg-white border border-aubergine-border/70 text-xs space-y-1">
+                      <div class="flex justify-between font-bold">
+                        <span>${escapeHtml(r.author)} • <span class="text-aubergine">${escapeHtml(r.tag)}</span></span>
+                        <span>${'★'.repeat(r.rating)}</span>
+                      </div>
+                      <p class="text-charcoal/80">${escapeHtml(r.comment)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              `
+              : ''
+            }
+          </div>
+        `);
+      },
+
+      openRewardsModal() {
+        const pts = PointsEngine.compute(this.state);
+        this.openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-aubergine">MOSAIC Member Rewards</span>
+                <h2 class="font-serif text-2xl text-charcoal mt-0.5">${pts.availablePoints} Points Available</h2>
+              </div>
+              <button type="button" onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-ivory text-charcoal font-bold text-xs">✕</button>
+            </div>
+            <div class="p-3 rounded-2xl bg-paper border border-aubergine-border/80 text-[11px] text-charcoal/85 flex justify-between">
+              <span><strong>+5 pts</strong> Survey</span>
+              <span><strong>+3 pts</strong> Vote</span>
+              <span><strong>+1 pt</strong> Review</span>
+            </div>
+            <div class="space-y-2">
+              ${SEED_DATA.discountTiers.map(t => {
+                const unlocked = this.state.redeemedDiscounts.some(d => d.id === t.id);
+                const canRedeem = pts.availablePoints >= t.cost;
+                return `
+                  <div class="p-3 rounded-2xl bg-white border border-aubergine-border flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-extrabold text-charcoal">${escapeHtml(t.label)}</div>
+                      <div class="text-[10px] text-muted">Code: <strong>${t.code}</strong> • ${t.cost} points</div>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="App.redeemDiscount('${t.id}')"
+                      class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${
+                        unlocked
+                          ? 'bg-sage-soft text-sage'
+                          : canRedeem
+                          ? 'bg-aubergine text-white'
+                          : 'bg-paper text-muted border border-aubergine-border'
+                      }"
+                    >${unlocked ? 'Unlocked ✓' : canRedeem ? 'Redeem' : `${t.cost} pts`}</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `);
+      },
+
+      // --- 4-Slide Onboarding Modal (Multi-Select Partner Labels on Slide 3 + Color Palette on Slide 4) ---
+      toggleOnboardingBrand(brandName, stepIdx) {
+        if (!Array.isArray(this.state.styleProfile.favoriteBrands)) {
+          this.state.styleProfile.favoriteBrands = [];
+        }
+        const list = this.state.styleProfile.favoriteBrands;
+        const idx = list.indexOf(brandName);
+        if (idx === -1) {
+          list.push(brandName);
+        } else if (list.length > 1) {
+          list.splice(idx, 1);
+        } else {
+          this.toast('Pick at least one partner label.');
+          return;
+        }
+        this.saveState();
+        this.openOnboardingModal(stepIdx);
+      },
+
+      openOnboardingModal(stepIdx) {
+        const sp = this.state.styleProfile;
+
+        // Slide 1: Silhouette
+        if (stepIdx === 0) {
+          const opts = ['Relaxed', 'Tailored', 'Wide-Leg', 'Fitted'];
+          this.openModal(`
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-aubergine">Slide 01 of 04 • Silhouette</span>
+                <button type="button" onclick="App.state.onboardingDone = true; App.saveState(); App.closeModal(); App.renderAll();" class="text-xs font-bold text-muted">Close</button>
+              </div>
+              <h2 class="font-serif text-2xl text-charcoal leading-tight">Which silhouette fits your daily rhythm?</h2>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${opts.map(opt => `
+                  <button
+                    type="button"
+                    onclick="App.state.styleProfile.silhouette = '${opt}'; App.saveState(); App.openOnboardingModal(0);"
+                    class="p-3.5 rounded-2xl border text-xs font-extrabold transition-colors ${
+                      sp.silhouette === opt
+                        ? 'bg-aubergine text-white border-aubergine'
+                        : 'bg-white text-charcoal border-aubergine-border hover:border-aubergine'
+                    }"
+                  >${opt}</button>
+                `).join('')}
+              </div>
+              <div class="flex justify-end pt-2">
+                <button type="button" onclick="App.openOnboardingModal(1)" class="px-5 py-2.5 rounded-xl bg-aubergine text-white text-xs font-extrabold">Next →</button>
+              </div>
+            </div>
+          `);
+          return;
+        }
+
+        // Slide 2: Material / Textile
+        if (stepIdx === 1) {
+          const opts = ['Linen', 'Cotton', 'Knit', 'Botanical'];
+          this.openModal(`
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-aubergine">Slide 02 of 04 • Textile</span>
+                <button type="button" onclick="App.state.onboardingDone = true; App.saveState(); App.closeModal(); App.renderAll();" class="text-xs font-bold text-muted">Close</button>
+              </div>
+              <h2 class="font-serif text-2xl text-charcoal leading-tight">Pick your preferred natural textile.</h2>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${opts.map(opt => `
+                  <button
+                    type="button"
+                    onclick="App.state.styleProfile.fabric = '${opt}'; App.saveState(); App.openOnboardingModal(1);"
+                    class="p-3.5 rounded-2xl border text-xs font-extrabold transition-colors ${
+                      sp.fabric === opt
+                        ? 'bg-aubergine text-white border-aubergine'
+                        : 'bg-white text-charcoal border-aubergine-border hover:border-aubergine'
+                    }"
+                  >${opt}</button>
+                `).join('')}
+              </div>
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" onclick="App.openOnboardingModal(0)" class="text-xs font-bold text-aubergine">← Back</button>
+                <button type="button" onclick="App.openOnboardingModal(2)" class="px-5 py-2.5 rounded-xl bg-aubergine text-white text-xs font-extrabold">Next →</button>
+              </div>
+            </div>
+          `);
+          return;
+        }
+
+        // Slide 3: Partner Labels (Pick one or more — exact 4 brands)
+        if (stepIdx === 2) {
+          const selectedBrands = sp.favoriteBrands || [];
+          this.openModal(`
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-aubergine">Slide 03 of 04 • Partner Labels</span>
+                <button type="button" onclick="App.state.onboardingDone = true; App.saveState(); App.closeModal(); App.renderAll();" class="text-xs font-bold text-muted">Close</button>
+              </div>
+              <div>
+                <h2 class="font-serif text-2xl text-charcoal leading-tight">Pick one or more MOSAIC labels.</h2>
+                <p class="text-xs text-muted mt-1">Select all partner brands you want in your recommendations.</p>
+              </div>
+              <div class="space-y-2">
+                ${SEED_DATA.partnerBrands.map(b => {
+                  const isPicked = selectedBrands.includes(b.name);
+                  return `
+                    <button
+                      type="button"
+                      onclick="App.toggleOnboardingBrand('${escapeHtml(b.name)}', 2)"
+                      class="w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-colors ${
+                        isPicked
+                          ? 'bg-aubergine text-white border-aubergine'
+                          : 'bg-white text-charcoal border-aubergine-border hover:border-aubergine'
+                      }"
+                    >
+                      <div>
+                        <div class="text-xs font-extrabold">${escapeHtml(b.name)} <span class="font-normal opacity-80">(${escapeHtml(b.specialty)})</span></div>
+                        <div class="text-[10px] ${isPicked ? 'text-ivory/80' : 'text-muted'} mt-0.5">${escapeHtml(b.tagline)}</div>
+                      </div>
+                      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                        isPicked ? 'bg-ivory text-aubergine' : 'border border-aubergine-border text-transparent'
+                      }">✓</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" onclick="App.openOnboardingModal(1)" class="text-xs font-bold text-aubergine">← Back</button>
+                <button type="button" onclick="App.openOnboardingModal(3)" class="px-5 py-2.5 rounded-xl bg-aubergine text-white text-xs font-extrabold">Next →</button>
+              </div>
+            </div>
+          `);
+          return;
+        }
+
+        // Slide 4: Favorite Color Palette
+        this.openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-aubergine">Slide 04 of 04 • Color Palette</span>
+              <button type="button" onclick="App.state.onboardingDone = true; App.saveState(); App.closeModal(); App.renderAll();" class="text-xs font-bold text-muted">Close</button>
+            </div>
+            <div>
+              <h2 class="font-serif text-2xl text-charcoal leading-tight">Your favorite color palette?</h2>
+              <p class="text-xs text-muted mt-1">Saved to your profile and used to rank pieces you’ll love.</p>
+            </div>
+            <div class="space-y-2">
+              ${SEED_DATA.colorPalettes.map(pal => {
+                const isPicked = sp.colorPalette === pal.name;
+                return `
+                  <button
+                    type="button"
+                    onclick="App.state.styleProfile.colorPalette = '${escapeHtml(pal.name)}'; App.saveState(); App.openOnboardingModal(3);"
+                    class="w-full p-3 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
+                      isPicked
+                        ? 'bg-aubergine text-white border-aubergine'
+                        : 'bg-white text-charcoal border-aubergine-border hover:border-aubergine'
+                    }"
+                  >
+                    <span class="text-xs font-extrabold">${escapeHtml(pal.name)}</span>
+                    <div class="flex items-center gap-1.5">
+                      ${pal.swatches.map(hex => `<span class="w-5 h-5 rounded-full border border-black/15" style="background:${hex}"></span>`).join('')}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <button type="button" onclick="App.openOnboardingModal(2)" class="text-xs font-bold text-aubergine">← Back</button>
+              <button
+                type="button"
+                onclick="App.state.onboardingDone = true; App.saveState(); App.closeModal(); App.renderAll(); App.toast('Style preferences saved to your Profile!');"
+                class="px-5 py-2.5 rounded-xl bg-aubergine text-white text-xs font-extrabold"
+              >Save &amp; Finish ✓</button>
+            </div>
+          </div>
+        `);
+      },
+    };
+
+    // Boot MOSAIC cleanly via Consumer Authentication Portal
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        AuthSystem.init();
+      } catch (error) {
+        console.error('MOSAIC initialization error:', error);
+      }
+    });
+  </script>
+</body>
+</html>
